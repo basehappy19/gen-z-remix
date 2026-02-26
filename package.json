@@ -17,6 +17,8 @@
         "express": "^5.2.1"
     },
     "devDependencies": {
-        "nodemon": "^3.1.14"
+        "minify": "^15.0.1",
+        "nodemon": "^3.1.14",
+        "rimraf": "^6.1.3"
     }
 }
