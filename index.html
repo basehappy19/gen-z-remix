@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My HD Remix | Häagen-Dazs</title>
+    <title>My HD Remix | Häagen-Dazs Member</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -26,26 +26,36 @@
                     },
                     animation: {
                         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Custom scrollbar and utilities */
         body { background-color: #0a0a0a; color: #ffffff; }
         .glass-panel {
-            background: rgba(26, 26, 26, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(212, 175, 55, 0.15);
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .glowing-btn {
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
             transition: all 0.3s ease;
         }
         .glowing-btn:hover {
-            box-shadow: 0 0 25px rgba(212, 175, 55, 0.7);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
             transform: translateY(-2px);
         }
         .preview-layer {
@@ -56,438 +66,485 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            transition: opacity 0.4s ease-in-out, transform 0.4s ease-out;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         
-        /* Hide scrollbar for clean UI */
-        ::-webkit-scrollbar { width: 8px; }
+        /* Tier Badge Styles */
+        .tier-badge-bronze { background: linear-gradient(45deg, #8E593C, #C68E68); }
+        .tier-badge-silver { background: linear-gradient(45deg, #7F8C8D, #BDC3C7); }
+        .tier-badge-gold { background: linear-gradient(45deg, #B78628, #FCC201); }
+        .tier-badge-platinum { background: linear-gradient(45deg, #2C3E50, #E0E0E0); border: 1px solid #d4af37; }
+
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0a0a0a; }
-        ::-webkit-scrollbar-thumb { background: #5b1424; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans overflow-x-hidden selection:bg-hd-gold selection:text-hd-dark">
 
-    <!-- Header -->
-    <header class="w-full p-6 flex justify-between items-center z-20 relative glass-panel border-b-0 border-hd-border">
-        <div class="text-hd-gold font-serif text-2xl font-bold tracking-wider uppercase">
-            Häagen-Dazs <span class="text-white text-sm tracking-widest font-sans ml-2 opacity-70">REMIX</span>
+    <header class="w-full p-4 md:p-6 flex justify-between items-center z-30 relative glass-panel border-b-0 border-hd-border sticky top-0">
+        <div class="flex items-center gap-4">
+            <div class="text-hd-gold font-serif text-2xl font-bold tracking-wider uppercase cursor-pointer">
+                Häagen-Dazs
+            </div>
         </div>
-        <nav class="hidden md:flex space-x-8 text-sm tracking-widest uppercase">
-            <a href="#" class="text-hd-gold hover:text-white transition-colors border-b border-hd-gold pb-1">Create</a>
-            <a href="#" class="text-gray-400 hover:text-hd-gold transition-colors">Gallery</a>
-            <a href="#" class="text-gray-400 hover:text-hd-gold transition-colors">Rewards</a>
-        </nav>
+
+        <button id="profile-btn" class="flex items-center gap-3 bg-hd-panel border border-hd-border rounded-full px-4 py-2 hover:border-hd-gold transition-all group">
+            <div class="text-right hidden md:block">
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest">Member</p>
+                <p id="header-tier-name" class="text-hd-gold font-serif text-sm font-bold leading-none">Loading...</p>
+            </div>
+            <div class="relative">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-hd-burgundy to-black border border-hd-gold flex items-center justify-center">
+                    <span class="font-serif text-xs text-white">M</span>
+                </div>
+                <div class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-hd-panel animate-pulse hidden" id="noti-badge"></div>
+            </div>
+        </button>
     </header>
 
-    <!-- Main Content Grid -->
     <main class="flex-1 flex flex-col lg:flex-row w-full max-w-7xl mx-auto p-4 lg:p-8 gap-8 z-10 relative">
         
-        <!-- Left Section: Visual Preview -->
-        <section class="w-full lg:w-1/2 flex flex-col items-center justify-center min-h-[50vh] lg:min-h-0 relative">
-            <!-- Background Glow -->
+        <section class="w-full lg:w-1/2 flex flex-col items-center justify-center min-h-[40vh] lg:min-h-0 relative">
             <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div class="w-64 h-64 bg-hd-burgundy rounded-full blur-[100px] opacity-40 animate-pulse-slow"></div>
+                <div class="w-64 h-64 bg-hd-burgundy rounded-full blur-[120px] opacity-30 animate-pulse-slow"></div>
             </div>
 
-            <!-- Stacking Container -->
-            <div class="relative w-80 h-80 md:w-96 md:h-96 flex items-center justify-center drop-shadow-2xl">
-                <!-- Base Cup (z-10) -->
-                <img id="layer-cup" class="preview-layer z-10 drop-shadow-xl" src="" alt="HD Cup">
-                <!-- Ice Cream Scoop (z-20) -->
+            <div class="relative w-72 h-72 md:w-96 md:h-96 flex items-center justify-center drop-shadow-2xl animate-float">
+                <img id="layer-cup" class="preview-layer z-10" src="" alt="HD Cup">
                 <img id="layer-scoop" class="preview-layer z-20" src="" alt="Ice Cream Scoop">
-                <!-- Toppings (z-30) -->
                 <img id="layer-topping" class="preview-layer z-30 opacity-0 scale-95" src="" alt="Toppings">
             </div>
 
-            <div class="mt-8 text-center z-10">
-                <p class="text-hd-gold uppercase tracking-[0.2em] text-xs font-semibold mb-2">Your Creation</p>
-                <h1 id="dynamic-heading" class="font-serif text-4xl md:text-5xl font-bold text-white break-words max-w-md">
+            <div class="mt-4 text-center z-10">
+                <p class="text-hd-gold uppercase tracking-[0.2em] text-[10px] font-semibold mb-2">My Masterpiece</p>
+                <h1 id="dynamic-heading" class="font-serif text-3xl md:text-5xl font-bold text-white break-words max-w-md mx-auto">
                     The Classic
                 </h1>
             </div>
         </section>
 
-        <!-- Right Section: Controls -->
-        <section class="w-full lg:w-1/2 flex flex-col justify-center space-y-8 glass-panel p-6 md:p-10 rounded-2xl z-10">
+        <section class="w-full lg:w-1/2 flex flex-col gap-6 glass-panel p-6 md:p-8 rounded-2xl z-10">
             
-            <!-- Naming Input -->
+            <div class="space-y-2">
+                <label class="text-gray-400 uppercase tracking-widest text-[10px] font-semibold">Name Creation</label>
+                <input type="text" id="icecream-name" placeholder="Name your remix..." maxlength="20"
+                    class="w-full bg-transparent border-b border-hd-border focus:border-hd-gold text-white font-serif text-2xl py-2 outline-none transition-colors placeholder:text-gray-700">
+            </div>
+
             <div class="space-y-3">
-                <label for="icecream-name" class="text-hd-gold uppercase tracking-widest text-xs font-semibold block">Name your Ice Cream</label>
-                <input type="text" id="icecream-name" placeholder="e.g. Midnight Craving" maxlength="25"
-                    class="w-full bg-transparent border-b-2 border-hd-border focus:border-hd-gold text-white font-serif text-2xl py-2 px-1 outline-none transition-colors placeholder:text-gray-600">
-            </div>
-
-            <!-- Flavor Selection -->
-            <div class="space-y-4">
-                <label class="text-hd-gold uppercase tracking-widest text-xs font-semibold block flex justify-between items-center">
-                    Select Base Flavor
-                    <span class="text-gray-500 text-[10px]">STEP 1</span>
-                </label>
-                <div class="grid grid-cols-3 gap-3 md:gap-4" id="flavor-container">
-                    <button data-flavor="vanilla" class="flavor-btn active group relative border border-hd-border rounded-xl p-4 flex flex-col items-center justify-center gap-3 transition-all hover:border-hd-gold bg-hd-dark">
-                        <div class="w-10 h-10 rounded-full bg-[#F3E5AB] shadow-inner group-hover:scale-110 transition-transform"></div>
-                        <span class="text-xs font-medium text-gray-300 group-hover:text-white transition-colors">Vanilla</span>
+                <label class="text-hd-gold uppercase tracking-widest text-[10px] font-semibold">Base Flavor</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button data-flavor="vanilla" class="flavor-btn active ring-1 ring-hd-gold bg-[#2a2a2a] rounded-lg p-3 flex flex-col items-center gap-2 transition-all">
+                        <div class="w-6 h-6 rounded-full bg-[#F3E5AB]"></div>
+                        <span class="text-[10px] uppercase tracking-wide">Vanilla</span>
                     </button>
-                    <button data-flavor="matcha" class="flavor-btn group relative border border-hd-border rounded-xl p-4 flex flex-col items-center justify-center gap-3 transition-all hover:border-hd-gold bg-hd-dark">
-                        <div class="w-10 h-10 rounded-full bg-[#A5C989] shadow-inner group-hover:scale-110 transition-transform"></div>
-                        <span class="text-xs font-medium text-gray-300 group-hover:text-white transition-colors">Matcha</span>
+                    <button data-flavor="matcha" class="flavor-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex flex-col items-center gap-2 transition-all">
+                        <div class="w-6 h-6 rounded-full bg-[#A5C989]"></div>
+                        <span class="text-[10px] uppercase tracking-wide text-gray-400">Matcha</span>
                     </button>
-                    <button data-flavor="macadamia" class="flavor-btn group relative border border-hd-border rounded-xl p-4 flex flex-col items-center justify-center gap-3 transition-all hover:border-hd-gold bg-hd-dark">
-                        <div class="w-10 h-10 rounded-full bg-[#D7CCC8] shadow-inner group-hover:scale-110 transition-transform"></div>
-                        <span class="text-xs font-medium text-gray-300 group-hover:text-white transition-colors">Macadamia</span>
+                    <button data-flavor="chocolate" class="flavor-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex flex-col items-center gap-2 transition-all">
+                        <div class="w-6 h-6 rounded-full bg-[#5D4037]"></div>
+                        <span class="text-[10px] uppercase tracking-wide text-gray-400">Choco</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Topping Selection -->
-            <div class="space-y-4">
-                <label class="text-hd-gold uppercase tracking-widest text-xs font-semibold block flex justify-between items-center">
-                    Add Premium Toppings
-                    <span class="text-gray-500 text-[10px]">STEP 2</span>
+            <div class="space-y-3">
+                <label class="text-hd-gold uppercase tracking-widest text-[10px] font-semibold flex justify-between">
+                    Premium Toppings
+                    <span class="text-gray-500">Select One</span>
                 </label>
-                <div class="grid grid-cols-3 gap-3 md:gap-4" id="topping-container">
-                    <button data-topping="none" class="topping-btn active group relative border border-hd-border rounded-xl p-4 flex flex-col items-center justify-center gap-3 transition-all hover:border-hd-gold bg-hd-dark">
-                        <div class="w-10 h-10 rounded-full border border-gray-600 flex items-center justify-center text-gray-500 text-xs group-hover:border-hd-gold group-hover:text-hd-gold transition-colors">None</div>
-                        <span class="text-xs font-medium text-gray-300 group-hover:text-white transition-colors">Pure</span>
+                <div class="grid grid-cols-3 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto pr-1">
+                    <button data-topping="none" class="topping-btn active ring-1 ring-hd-gold bg-[#2a2a2a] rounded-lg p-3 flex items-center justify-center gap-2">
+                        <span class="text-[10px] text-white">No Topping</span>
                     </button>
-                    <button data-topping="almonds" class="topping-btn group relative border border-hd-border rounded-xl p-4 flex flex-col items-center justify-center gap-3 transition-all hover:border-hd-gold bg-hd-dark">
-                        <div class="w-10 h-10 rounded-full bg-[#5D4037] flex flex-wrap gap-1 p-2 items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-                             <!-- tiny abstract almond shapes -->
-                             <div class="w-2 h-1 bg-[#8D6E63] rounded-full rotate-45"></div>
-                             <div class="w-2 h-1 bg-[#8D6E63] rounded-full -rotate-12"></div>
-                             <div class="w-2 h-1 bg-[#8D6E63] rounded-full rotate-90"></div>
-                        </div>
-                        <span class="text-xs font-medium text-gray-300 group-hover:text-white transition-colors">Almonds</span>
+                    <button data-topping="almonds" class="topping-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex items-center justify-center gap-2">
+                        <span class="text-[10px] text-gray-400 group-hover:text-white">Almonds</span>
                     </button>
-                    <button data-topping="gold" class="topping-btn group relative border border-hd-border rounded-xl p-4 flex flex-col items-center justify-center gap-3 transition-all hover:border-hd-gold bg-hd-dark">
-                        <div class="w-10 h-10 rounded-full bg-gray-800 flex flex-wrap gap-[2px] p-2 items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-                             <!-- tiny abstract gold flakes -->
-                             <div class="w-1.5 h-1.5 bg-[#FFD700] rounded-sm rotate-12"></div>
-                             <div class="w-1 h-1 bg-[#FFD700] rounded-sm rotate-45"></div>
-                             <div class="w-2 h-1.5 bg-[#FFD700] rounded-sm -rotate-12"></div>
-                        </div>
-                        <span class="text-xs font-medium text-gray-300 group-hover:text-white transition-colors text-center leading-tight">Gold Flakes</span>
+                    <button data-topping="gold" class="topping-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex items-center justify-center gap-2">
+                        <span class="text-[10px] text-gray-400 group-hover:text-white">Gold Flakes</span>
+                    </button>
+                    <button data-topping="strawberry" class="topping-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex items-center justify-center gap-2">
+                        <span class="text-[10px] text-gray-400 group-hover:text-white">Strawberry</span>
+                    </button>
+                    <button data-topping="cookie" class="topping-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex items-center justify-center gap-2">
+                        <span class="text-[10px] text-gray-400 group-hover:text-white">Cookie</span>
+                    </button>
+                    <button data-topping="sprinkles" class="topping-btn border border-hd-border hover:border-hd-gold rounded-lg p-3 flex items-center justify-center gap-2">
+                        <span class="text-[10px] text-gray-400 group-hover:text-white">Rainbow</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Submit Button -->
-            <div class="pt-6 border-t border-hd-border">
-                <button id="finish-btn" class="w-full glowing-btn bg-gradient-to-r from-hd-burgundy to-[#8a1c35] text-white py-4 rounded-xl font-semibold uppercase tracking-widest flex items-center justify-center gap-3">
-                    Finish & Share 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-hd-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                    </svg>
+            <div class="mt-auto pt-4 border-t border-hd-border">
+                <button id="start-viral-btn" class="w-full glowing-btn bg-gradient-to-r from-hd-burgundy to-[#8a1c35] text-white py-3 rounded-lg font-bold uppercase tracking-widest text-sm hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                    Share & Get Likes
                 </button>
+                <p class="text-center text-[10px] text-gray-500 mt-2">Get 20 Likes to unlock your 50 Points Reward!</p>
             </div>
         </section>
     </main>
 
-    <!-- Modal Overlay (Gamification & Sharing) -->
-    <div id="share-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-        <!-- Backdrop -->
-        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" id="modal-backdrop"></div>
-        
-        <!-- Modal Content -->
-        <div class="relative w-full max-w-lg mx-4 bg-hd-panel border border-hd-border rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="modal-content">
-            <!-- Close Button -->
-            <button id="close-modal" class="absolute top-4 right-4 text-gray-400 hover:text-white z-20">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-
-            <div class="p-8">
-                <div class="text-center mb-6">
-                    <p class="text-hd-gold uppercase tracking-widest text-xs font-semibold mb-1">Your HD Remix</p>
-                    <h2 id="modal-icecream-name" class="font-serif text-3xl font-bold text-white">The Classic</h2>
+    <div id="member-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-md" id="modal-backdrop"></div>
+        <div class="relative w-full max-w-2xl mx-4 bg-[#121212] border border-hd-gold/30 rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" id="modal-content">
+            <div class="p-6 border-b border-hd-border flex justify-between items-center bg-gradient-to-r from-hd-burgundy/20 to-transparent">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-white">Member Hub</h2>
+                    <p class="text-xs text-hd-gold uppercase tracking-widest">My Rewards & Status</p>
                 </div>
-
-                <!-- Gamification Dashboard -->
-                <div class="bg-hd-dark rounded-xl p-6 border border-hd-border mb-6">
-                    <div class="flex justify-between items-end mb-4">
+                <button id="close-modal" class="text-gray-400 hover:text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-8">
+                <div class="relative rounded-xl p-6 overflow-hidden shadow-lg h-48 flex flex-col justify-between group">
+                    <div id="card-bg" class="absolute inset-0 bg-gradient-to-br from-gray-800 to-black transition-colors duration-500"></div>
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    <div class="relative z-10 flex justify-between items-start">
                         <div>
-                            <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Current Tier</p>
-                            <p id="tier-name" class="font-serif text-2xl text-hd-gold">Passerby</p>
+                            <p class="text-xs text-white/60 uppercase tracking-widest mb-1">Current Tier</p>
+                            <h3 id="dashboard-tier" class="font-serif text-3xl font-bold text-white tracking-wide">Bronze</h3>
                         </div>
                         <div class="text-right">
-                            <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Total Likes</p>
-                            <div class="flex items-center gap-2 justify-end">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 fill-current animate-pulse" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
-                                </svg>
-                                <span id="likes-count" class="font-bold text-xl text-white">0</span>
+                             <p class="text-xs text-white/60 uppercase tracking-widest mb-1">Total Points</p>
+                             <p id="dashboard-points" class="font-mono text-2xl text-hd-gold font-bold">0</p>
+                        </div>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between text-[10px] text-white/80 mb-2 font-medium">
+                            <span id="progress-text">Progress to next tier</span>
+                            <span id="next-tier-target">1,000 pts</span>
+                        </div>
+                        <div class="w-full bg-black/50 h-2 rounded-full overflow-hidden border border-white/10">
+                            <div id="tier-progress" class="h-full bg-gradient-to-r from-hd-gold to-white transition-all duration-1000" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 flex items-center gap-2">Current Benefits</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-card p-4 rounded-lg flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-hd-burgundy/20 flex items-center justify-center text-hd-gold">%</div>
+                            <div>
+                                <p id="benefit-discount" class="font-bold text-sm text-white">5% Discount</p>
+                                <p class="text-[10px] text-gray-400">On all in-store purchases</p>
+                            </div>
+                        </div>
+                        <div class="glass-card p-4 rounded-lg flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-hd-burgundy/20 flex items-center justify-center text-hd-gold">🎂</div>
+                            <div>
+                                <p class="font-bold text-sm text-white">Birthday Scoop</p>
+                                <p class="text-[10px] text-gray-400">Free double scoop on your month</p>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Progress Bar -->
-                    <div class="space-y-2">
-                        <div class="flex justify-between text-[10px] text-gray-500 font-semibold tracking-wider">
-                            <span id="tier-min">0 Likes</span>
-                            <span id="tier-max">10 Likes</span>
-                        </div>
-                        <div class="w-full bg-gray-800 rounded-full h-2 overflow-hidden">
-                            <div id="progress-bar" class="bg-gradient-to-r from-hd-burgundy to-hd-gold h-2 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
-                        </div>
-                        <p class="text-xs text-center text-gray-400 pt-2">
-                            Reward: <span id="reward-discount" class="text-white font-semibold">5% OFF In-Store</span>
-                        </p>
-                    </div>
                 </div>
-
-                <!-- Simulation Action -->
-                <button id="simulate-likes-btn" class="w-full bg-white text-hd-dark py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors flex items-center justify-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-                    </svg>
-                    Simulate Viral Sharing (Get Likes)
-                </button>
-                
-                <p class="text-[10px] text-gray-500 text-center mt-4">
-                    Mockup interactive demo. Tiers: Passerby (0-10) • Taste Maker (11-50) • Trend Setter (51-100) • Super Fan (100+)
-                </p>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Logic -->
+    <div id="viral-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-xl" id="viral-backdrop"></div>
+        <div class="relative w-full max-w-md mx-4 bg-[#121212] border border-hd-gold/50 rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="viral-content">
+            
+            <button id="close-viral" class="absolute top-4 right-4 text-gray-400 hover:text-white z-20">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div id="step-likes" class="p-8 text-center">
+                <div class="w-20 h-20 bg-hd-burgundy/30 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                    <svg class="w-10 h-10 text-red-500 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
+                </div>
+                <h3 class="font-serif text-2xl text-white mb-2">Viral Challenge!</h3>
+                <p class="text-gray-400 text-sm mb-6">Collect <span class="text-hd-gold font-bold">20 Likes</span> to unlock your Reward QR Code.</p>
+
+                <div class="mb-2 flex justify-between text-xs font-bold text-gray-500 uppercase">
+                    <span>Progress</span>
+                    <span id="like-counter-text">0 / 20</span>
+                </div>
+                <div class="w-full bg-gray-800 h-4 rounded-full overflow-hidden mb-6 border border-gray-700">
+                    <div id="like-progress" class="h-full bg-gradient-to-r from-red-500 to-hd-gold transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <button id="simulate-like-btn" class="w-full bg-white text-hd-dark font-bold py-3 rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" /></svg>
+                    Simulate +1 Like
+                </button>
+            </div>
+
+            <div id="step-qr" class="hidden p-8 text-center bg-gradient-to-b from-hd-burgundy/20 to-[#121212]">
+                <h3 class="font-serif text-2xl text-hd-gold mb-1">Reward Unlocked!</h3>
+                <p class="text-gray-400 text-xs mb-6">Show this QR Code to staff to claim points.</p>
+
+                <div class="bg-white p-4 rounded-xl w-48 h-48 mx-auto mb-6 shadow-[0_0_30px_rgba(212,175,55,0.3)]">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <rect width="100" height="100" fill="white"/>
+                        <path d="M10 10h20v20h-20z M40 10h20v20h-20z M70 10h20v20h-20z M10 40h20v20h-20z M40 40h20v20h-20z M70 40h20v20h-20z M10 70h20v20h-20z M40 70h20v20h-20z M70 70h20v20h-20z" fill="#000" opacity="0.1"/>
+                        <rect x="15" y="15" width="10" height="10" fill="black"/>
+                        <rect x="75" y="15" width="10" height="10" fill="black"/>
+                        <rect x="15" y="75" width="10" height="10" fill="black"/>
+                        <rect x="35" y="35" width="10" height="10" fill="black"/>
+                        <rect x="55" y="35" width="10" height="10" fill="black"/>
+                        <rect x="35" y="55" width="10" height="10" fill="black"/>
+                        <rect x="55" y="55" width="10" height="10" fill="black"/>
+                        <rect x="45" y="45" width="10" height="10" fill="black"/>
+                    </svg>
+                </div>
+
+                <button id="simulate-scan-btn" class="w-full bg-hd-gold text-hd-dark font-bold py-3 rounded-xl hover:bg-yellow-400 transition-colors shadow-lg animate-pulse">
+                    [Shop Staff] Scan QR Code
+                </button>
+            </div>
+
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             
-            // --- SVG Assets Generation (Data URIs for seamless rendering) ---
-            
-            const createSvgUri = (svgString) => {
-                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-            };
+            // --- 1. SVG Assets ---
+            const createSvgUri = (svgString) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
 
             const svgAssets = {
-                cup: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Drop Shadow -->
-                        <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.5"/></filter></defs>
-                        <!-- Cup Body -->
-                        <path d="M40 170 L25 80 L175 80 L160 170 C155 190, 45 190, 40 170 Z" fill="#5b1424" filter="url(#shadow)"/>
-                        <!-- Rim -->
-                        <rect x="20" y="70" width="160" height="15" rx="5" fill="#d4af37"/>
-                        <!-- Brand Label -->
-                        <circle cx="100" cy="130" r="30" fill="#1a1a1a" stroke="#d4af37" stroke-width="2"/>
-                        <text x="100" y="138" fill="#d4af37" font-family="serif" font-size="22" text-anchor="middle" font-style="italic" font-weight="bold">HD</text>
-                      </svg>`,
-                
+                cup: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><filter id="s"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.5"/></filter><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5b1424"/><stop offset="100%" stop-color="#3d0d18"/></linearGradient></defs><path d="M40 170 L25 80 L175 80 L160 170 C155 190, 45 190, 40 170 Z" fill="url(#g)" filter="url(#s)"/><rect x="20" y="70" width="160" height="15" rx="5" fill="#d4af37"/><circle cx="100" cy="130" r="25" fill="#1a1a1a" stroke="#d4af37"/><text x="100" y="138" fill="#d4af37" font-family="serif" font-size="20" text-anchor="middle" font-weight="bold">HD</text></svg>`,
                 flavors: {
                     vanilla: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#FDF5E6"/></svg>`,
-                    matcha: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#A5C989"/></svg>`,
-                    macadamia: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#D7CCC8"/><circle cx="80" cy="50" r="4" fill="#A1887F"/><circle cx="120" cy="65" r="5" fill="#A1887F"/><circle cx="100" cy="30" r="3" fill="#A1887F"/><circle cx="60" cy="80" r="4" fill="#A1887F"/><circle cx="140" cy="90" r="3" fill="#A1887F"/></svg>`
+                    matcha: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#9dbb61"/></svg>`,
+                    chocolate: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#4e342e"/></svg>`,
                 },
-
                 toppings: {
-                    none: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>`, // Empty
-                    almonds: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                                <ellipse cx="80" cy="40" rx="5" ry="10" fill="#5D4037" transform="rotate(45 80 40)"/>
-                                <ellipse cx="130" cy="50" rx="6" ry="12" fill="#5D4037" transform="rotate(-30 130 50)"/>
-                                <ellipse cx="100" cy="20" rx="4" ry="9" fill="#5D4037" transform="rotate(15 100 20)"/>
-                                <ellipse cx="50" cy="60" rx="5" ry="11" fill="#5D4037" transform="rotate(75 50 60)"/>
-                                <ellipse cx="150" cy="70" rx="4" ry="10" fill="#5D4037" transform="rotate(-60 150 70)"/>
-                                <ellipse cx="90" cy="70" rx="6" ry="12" fill="#5D4037" transform="rotate(110 90 70)"/>
-                                <ellipse cx="115" cy="85" rx="5" ry="10" fill="#5D4037" transform="rotate(-15 115 85)"/>
-                              </svg>`,
-                    gold: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                                <polygon points="80,20 83,28 90,30 84,35 85,42 78,38 72,42 74,35 68,30 75,28" fill="#FFD700" transform="scale(0.8) translate(20, 10)"/>
-                                <polygon points="80,20 83,28 90,30 84,35 85,42 78,38 72,42 74,35 68,30 75,28" fill="#FFD700" transform="scale(0.6) translate(120, 50)"/>
-                                <polygon points="80,20 83,28 90,30 84,35 85,42 78,38 72,42 74,35 68,30 75,28" fill="#FFD700" transform="scale(0.9) translate(-10, 80)"/>
-                                <polygon points="80,20 83,28 90,30 84,35 85,42 78,38 72,42 74,35 68,30 75,28" fill="#FFD700" transform="scale(0.7) translate(180, 100)"/>
-                                <polygon points="80,20 83,28 90,30 84,35 85,42 78,38 72,42 74,35 68,30 75,28" fill="#FFD700" transform="scale(0.5) translate(90, 150)"/>
-                                <rect x="90" y="40" width="8" height="4" fill="#FFD700" transform="rotate(30 90 40)"/>
-                                <rect x="120" y="30" width="6" height="3" fill="#FFD700" transform="rotate(-45 120 30)"/>
-                                <rect x="60" y="60" width="10" height="5" fill="#FFD700" transform="rotate(70 60 60)"/>
-                             </svg>`
+                    none: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>`,
+                    almonds: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#5D4037"><ellipse cx="80" cy="40" rx="6" ry="12" transform="rotate(30)"/><ellipse cx="120" cy="50" rx="6" ry="12" transform="rotate(-20)"/><ellipse cx="100" cy="25" rx="5" ry="10" transform="rotate(10)"/><ellipse cx="60" cy="65" rx="6" ry="11" transform="rotate(60)"/><ellipse cx="140" cy="60" rx="5" ry="11" transform="rotate(-45)"/></g></svg>`,
+                    gold: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#FFD700"><polygon points="80,20 85,25 80,30 75,25"/><rect x="120" y="40" width="8" height="8" transform="rotate(45 120 40)"/><polygon points="50,60 60,65 50,70"/><polygon points="150,50 155,60 145,55"/></g></svg>`,
+                    strawberry: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M40 50 Q 70 80, 100 50 Q 130 20, 160 50 Q 130 90, 100 120 Q 70 90, 40 50" fill="#e53935" opacity="0.9"/><path d="M60 40 C 80 60, 120 60, 140 40" stroke="#c62828" stroke-width="3" fill="none"/></svg>`,
+                    cookie: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="70" cy="40" r="10" fill="#212121"/><circle cx="130" cy="50" r="12" fill="#212121"/><circle cx="100" cy="20" r="8" fill="#212121"/><circle cx="50" cy="70" r="9" fill="#212121"/><circle cx="150" cy="70" r="11" fill="#212121"/></svg>`,
+                    sprinkles: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect x="70" y="30" width="10" height="3" fill="#ff4081" transform="rotate(45 70 30)"/><rect x="120" y="40" width="10" height="3" fill="#00e676" transform="rotate(-30 120 40)"/><rect x="90" y="20" width="10" height="3" fill="#2979ff" transform="rotate(10 90 20)"/><rect x="50" y="60" width="10" height="3" fill="#ffeb3b" transform="rotate(90 50 60)"/><rect x="140" y="60" width="10" height="3" fill="#ff9100" transform="rotate(-15 140 60)"/></svg>`
                 }
             };
 
-            // Initialize Preview Layers
             document.getElementById('layer-cup').src = createSvgUri(svgAssets.cup);
             document.getElementById('layer-scoop').src = createSvgUri(svgAssets.flavors.vanilla);
             document.getElementById('layer-topping').src = createSvgUri(svgAssets.toppings.none);
 
-            // --- State Management ---
-            let appState = {
-                name: '',
-                flavor: 'vanilla',
-                topping: 'none'
+            // --- 2. User & Tier Logic ---
+            const userProfile = {
+                name: 'Pakpo',
+                points: 850,
+                history: []
             };
 
-            // --- DOM Elements ---
-            const inputName = document.getElementById('icecream-name');
-            const dynamicHeading = document.getElementById('dynamic-heading');
-            const flavorBtns = document.querySelectorAll('.flavor-btn');
-            const toppingBtns = document.querySelectorAll('.topping-btn');
-            const layerScoop = document.getElementById('layer-scoop');
-            const layerTopping = document.getElementById('layer-topping');
-
-            // --- Real-time Binding: Name Input -> Heading ---
-            inputName.addEventListener('input', (e) => {
-                appState.name = e.target.value;
-                dynamicHeading.textContent = appState.name.trim() !== '' ? appState.name : 'The Classic';
-            });
-
-            // --- Interactive Customizer: Selection Logic ---
-            const updateActiveState = (buttons, selectedValue, datasetKey) => {
-                buttons.forEach(btn => {
-                    if(btn.dataset[datasetKey] === selectedValue) {
-                        btn.classList.add('border-hd-gold', 'bg-[#2a2a2a]');
-                        btn.classList.remove('border-hd-border', 'bg-hd-dark');
-                    } else {
-                        btn.classList.remove('border-hd-gold', 'bg-[#2a2a2a]');
-                        btn.classList.add('border-hd-border', 'bg-hd-dark');
-                    }
-                });
-            };
-
-            flavorBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const flavor = btn.dataset.flavor;
-                    appState.flavor = flavor;
-                    
-                    // Animate layer swap
-                    layerScoop.style.opacity = '0';
-                    layerScoop.style.transform = 'translate(-50%, -45%) scale(0.95)';
-                    setTimeout(() => {
-                        layerScoop.src = createSvgUri(svgAssets.flavors[flavor]);
-                        layerScoop.style.opacity = '1';
-                        layerScoop.style.transform = 'translate(-50%, -50%) scale(1)';
-                    }, 200);
-
-                    updateActiveState(flavorBtns, flavor, 'flavor');
-                });
-            });
-
-            toppingBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const topping = btn.dataset.topping;
-                    appState.topping = topping;
-                    
-                    // Animate layer swap
-                    layerTopping.style.opacity = '0';
-                    layerTopping.style.transform = 'translate(-50%, -55%) scale(0.95)';
-                    
-                    setTimeout(() => {
-                        layerTopping.src = createSvgUri(svgAssets.toppings[topping]);
-                        if(topping !== 'none') {
-                            layerTopping.style.opacity = '1';
-                            layerTopping.style.transform = 'translate(-50%, -50%) scale(1)';
-                        }
-                    }, 200);
-
-                    updateActiveState(toppingBtns, topping, 'topping');
-                });
-            });
-
-            // Set Initial Active States
-            updateActiveState(flavorBtns, 'vanilla', 'flavor');
-            updateActiveState(toppingBtns, 'none', 'topping');
-
-            // --- Gamification & Modal Logic ---
-            let mockLikes = 0;
-            const finishBtn = document.getElementById('finish-btn');
-            const modal = document.getElementById('share-modal');
-            const modalBackdrop = document.getElementById('modal-backdrop');
-            const modalContent = document.getElementById('modal-content');
-            const closeModalBtn = document.getElementById('close-modal');
-            const simulateLikesBtn = document.getElementById('simulate-likes-btn');
-            
-            // Modal Elements
-            const modalName = document.getElementById('modal-icecream-name');
-            const likesCountEl = document.getElementById('likes-count');
-            const tierNameEl = document.getElementById('tier-name');
-            const progressBar = document.getElementById('progress-bar');
-            const rewardDiscountEl = document.getElementById('reward-discount');
-            const tierMinEl = document.getElementById('tier-min');
-            const tierMaxEl = document.getElementById('tier-max');
-
-            const openModal = () => {
-                modalName.textContent = appState.name.trim() !== '' ? appState.name : 'The Classic';
-                modal.classList.remove('hidden');
-                // Trigger reflow
-                void modal.offsetWidth;
-                modal.classList.remove('opacity-0');
-                modalContent.classList.remove('scale-95');
-                modalContent.classList.add('scale-100');
-                updateGamificationUI();
-            };
-
-            const closeModal = () => {
-                modal.classList.add('opacity-0');
-                modalContent.classList.remove('scale-100');
-                modalContent.classList.add('scale-95');
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                }, 300);
-            };
-
-            finishBtn.addEventListener('click', openModal);
-            closeModalBtn.addEventListener('click', closeModal);
-            modalBackdrop.addEventListener('click', closeModal);
-
-            // Tiers Definition
             const tiers = [
-                { name: 'Passerby', min: 0, max: 10, discount: '5% OFF In-Store' },
-                { name: 'Taste Maker', min: 11, max: 50, discount: '10% OFF In-Store' },
-                { name: 'Trend Setter', min: 51, max: 100, discount: '15% OFF In-Store' },
-                { name: 'Super Fan', min: 101, max: Infinity, discount: '20% OFF + Exclusive Topping' }
+                { name: 'Bronze', min: 0, max: 999, color: 'tier-badge-bronze', discount: '5% OFF' },
+                { name: 'Silver', min: 1000, max: 2499, color: 'tier-badge-silver', discount: '10% OFF' },
+                { name: 'Gold', min: 2500, max: 4999, color: 'tier-badge-gold', discount: '15% OFF' },
+                { name: 'Platinum', min: 5000, max: Infinity, color: 'tier-badge-platinum', discount: '20% OFF' }
             ];
 
-            const updateGamificationUI = () => {
-                // Find current tier
-                let currentTier = tiers[0];
-                let progressPercentage = 0;
+            const getTier = (pts) => tiers.find(t => pts >= t.min && (t.max === Infinity || pts <= t.max));
+            const getNextTier = (pts) => tiers.find(t => pts < t.min);
 
-                for (let i = 0; i < tiers.length; i++) {
-                    if (mockLikes >= tiers[i].min && (mockLikes <= tiers[i].max || tiers[i].max === Infinity)) {
-                        currentTier = tiers[i];
-                        
-                        if(tiers[i].max === Infinity) {
-                            progressPercentage = 100;
-                            tierMinEl.textContent = '101 Likes';
-                            tierMaxEl.textContent = 'Max Tier Reached';
-                        } else {
-                            // Calculate percentage within the current tier bracket
-                            const range = tiers[i].max - tiers[i].min;
-                            const progress = mockLikes - tiers[i].min;
-                            progressPercentage = (progress / range) * 100;
-                            tierMinEl.textContent = `${tiers[i].min} Likes`;
-                            tierMaxEl.textContent = `${tiers[i].max} Likes`;
-                        }
-                        break;
-                    }
-                }
+            const updateMemberUI = () => {
+                const currentTier = getTier(userProfile.points);
+                const nextTier = getNextTier(userProfile.points);
+                
+                document.getElementById('header-tier-name').textContent = currentTier.name;
 
-                // Animate Numbers (Simple direct update for mockup)
-                likesCountEl.textContent = mockLikes;
-                
-                // Update text fields
-                tierNameEl.textContent = currentTier.name;
-                rewardDiscountEl.textContent = currentTier.discount;
-                
-                // Animate Progress Bar width
-                progressBar.style.width = `${progressPercentage}%`;
-                
-                // Change color based on tier
-                if (currentTier.name === 'Super Fan') {
-                    tierNameEl.classList.add('text-yellow-400');
-                    tierNameEl.classList.remove('text-hd-gold');
+                // Dashboard
+                const cardBg = document.getElementById('card-bg');
+                const tierName = document.getElementById('dashboard-tier');
+                const pointDisplay = document.getElementById('dashboard-points');
+                const progressBar = document.getElementById('tier-progress');
+                const benefitDisc = document.getElementById('benefit-discount');
+                const progressText = document.getElementById('progress-text');
+                const nextTierTarget = document.getElementById('next-tier-target');
+
+                tierName.textContent = currentTier.name;
+                pointDisplay.textContent = userProfile.points.toLocaleString();
+                benefitDisc.textContent = `${currentTier.discount} Discount`;
+                cardBg.className = `absolute inset-0 transition-colors duration-500 ${currentTier.color}`;
+
+                if (nextTier) {
+                    const range = nextTier.min - currentTier.min;
+                    const current = userProfile.points - currentTier.min;
+                    const percent = Math.min(100, Math.max(0, (current / range) * 100));
+                    progressBar.style.width = `${percent}%`;
+                    progressText.textContent = `Progress to ${nextTier.name}`;
+                    nextTierTarget.textContent = `${nextTier.min.toLocaleString()} pts`;
+                } else {
+                    progressBar.style.width = '100%';
+                    progressText.textContent = 'Max Tier Reached';
+                    nextTierTarget.textContent = '';
                 }
             };
 
-            simulateLikesBtn.addEventListener('click', () => {
-                // Add random number between 5 and 15
-                const newLikes = Math.floor(Math.random() * 11) + 5;
-                
-                // Visual pop effect on button
-                simulateLikesBtn.classList.add('scale-95');
-                setTimeout(() => simulateLikesBtn.classList.remove('scale-95'), 150);
+            updateMemberUI();
 
-                // Increment and update UI
-                mockLikes += newLikes;
-                updateGamificationUI();
+            // --- 3. Interaction & Visuals ---
+            const handleSelection = (elements, datasetKey, selectedVal, callback) => {
+                elements.forEach(btn => {
+                    const val = btn.dataset[datasetKey];
+                    const isSelected = val === selectedVal;
+                    if (isSelected) {
+                        btn.classList.add('ring-1', 'ring-hd-gold', 'bg-[#2a2a2a]');
+                        btn.classList.remove('border', 'border-hd-border');
+                        btn.querySelectorAll('span').forEach(s => { s.classList.remove('text-gray-400'); s.classList.add('text-white'); });
+                    } else {
+                        btn.classList.remove('ring-1', 'ring-hd-gold', 'bg-[#2a2a2a]');
+                        btn.classList.add('border', 'border-hd-border');
+                        btn.querySelectorAll('span').forEach(s => { s.classList.add('text-gray-400'); s.classList.remove('text-white'); });
+                    }
+                });
+                if(callback) callback(selectedVal);
+            };
+
+            const flavorBtns = document.querySelectorAll('.flavor-btn');
+            const scoopImg = document.getElementById('layer-scoop');
+            flavorBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    handleSelection(flavorBtns, 'flavor', btn.dataset.flavor, (val) => {
+                        scoopImg.style.opacity = '0'; 
+                        setTimeout(() => {
+                            scoopImg.src = createSvgUri(svgAssets.flavors[val]);
+                            scoopImg.style.opacity = '1';
+                        }, 200);
+                    });
+                });
+            });
+
+            const toppingBtns = document.querySelectorAll('.topping-btn');
+            const toppingImg = document.getElementById('layer-topping');
+            toppingBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    handleSelection(toppingBtns, 'topping', btn.dataset.topping, (val) => {
+                        toppingImg.style.opacity = '0';
+                        toppingImg.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                        setTimeout(() => {
+                            toppingImg.src = createSvgUri(svgAssets.toppings[val]);
+                            if (val !== 'none') {
+                                toppingImg.style.opacity = '1';
+                                toppingImg.style.transform = 'translate(-50%, -50%) scale(1)';
+                            }
+                        }, 200);
+                    });
+                });
+            });
+
+            document.getElementById('icecream-name').addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                document.getElementById('dynamic-heading').textContent = val || "The Classic";
+            });
+
+            // --- 4. Modals Management ---
+            const memberModal = document.getElementById('member-modal');
+            const viralModal = document.getElementById('viral-modal');
+            
+            const toggleModal = (modal, show) => {
+                const content = modal.querySelector('div[id$="-content"]');
+                if(show) {
+                    modal.classList.remove('hidden');
+                    void modal.offsetWidth;
+                    modal.classList.remove('opacity-0');
+                    content.classList.remove('scale-95');
+                    content.classList.add('scale-100');
+                    if(modal === memberModal) updateMemberUI();
+                } else {
+                    modal.classList.add('opacity-0');
+                    content.classList.remove('scale-100');
+                    content.classList.add('scale-95');
+                    setTimeout(() => modal.classList.add('hidden'), 300);
+                }
+            };
+
+            document.getElementById('profile-btn').addEventListener('click', () => toggleModal(memberModal, true));
+            document.getElementById('close-modal').addEventListener('click', () => toggleModal(memberModal, false));
+            document.getElementById('modal-backdrop').addEventListener('click', () => toggleModal(memberModal, false));
+            document.getElementById('close-viral').addEventListener('click', () => toggleModal(viralModal, false));
+
+            // --- 5. VIRAL CAMPAIGN LOGIC ---
+            let currentLikes = 0;
+            const TARGET_LIKES = 20;
+            const startViralBtn = document.getElementById('start-viral-btn');
+            const simulateLikeBtn = document.getElementById('simulate-like-btn');
+            const simulateScanBtn = document.getElementById('simulate-scan-btn');
+            const stepLikes = document.getElementById('step-likes');
+            const stepQr = document.getElementById('step-qr');
+            const likeProgress = document.getElementById('like-progress');
+            const likeCounterText = document.getElementById('like-counter-text');
+            const notiBadge = document.getElementById('noti-badge');
+
+            // Start Campaign
+            startViralBtn.addEventListener('click', () => {
+                currentLikes = 0; // Reset for demo
+                updateViralUI();
+                stepLikes.classList.remove('hidden');
+                stepQr.classList.add('hidden');
+                toggleModal(viralModal, true);
+            });
+
+            // Update Viral UI
+            const updateViralUI = () => {
+                likeCounterText.textContent = `${currentLikes} / ${TARGET_LIKES}`;
+                const pct = (currentLikes / TARGET_LIKES) * 100;
+                likeProgress.style.width = `${pct}%`;
+            };
+
+            // Simulate Likes
+            simulateLikeBtn.addEventListener('click', () => {
+                if (currentLikes < TARGET_LIKES) {
+                    currentLikes++;
+                    updateViralUI();
+                    
+                    // Button Animation
+                    simulateLikeBtn.classList.add('scale-95');
+                    setTimeout(() => simulateLikeBtn.classList.remove('scale-95'), 100);
+
+                    // Check if Goal Reached
+                    if (currentLikes >= TARGET_LIKES) {
+                        setTimeout(() => {
+                            // Switch to QR View
+                            stepLikes.classList.add('hidden');
+                            stepQr.classList.remove('hidden');
+                            stepQr.classList.add('animate-pulse');
+                            setTimeout(() => stepQr.classList.remove('animate-pulse'), 500);
+                        }, 500);
+                    }
+                }
+            });
+
+            // Simulate Scan (Shop Action)
+            simulateScanBtn.addEventListener('click', () => {
+                simulateScanBtn.textContent = "Scanning...";
+                
+                setTimeout(() => {
+                    // Success!
+                    simulateScanBtn.textContent = "Success! +50 Points Added";
+                    simulateScanBtn.classList.remove('bg-hd-gold', 'text-hd-dark');
+                    simulateScanBtn.classList.add('bg-green-500', 'text-white');
+
+                    // Add Points
+                    userProfile.points += 50;
+                    
+                    // Show Notification Badge on Profile
+                    notiBadge.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        toggleModal(viralModal, false);
+                        // Open Member Modal to show result
+                        setTimeout(() => {
+                            toggleModal(memberModal, true);
+                            notiBadge.classList.add('hidden');
+                            
+                            // Reset Viral Button state for next time
+                            simulateScanBtn.textContent = "[Shop Staff] Scan QR Code";
+                            simulateScanBtn.classList.add('bg-hd-gold', 'text-hd-dark');
+                            simulateScanBtn.classList.remove('bg-green-500', 'text-white');
+                        }, 400);
+                    }, 1500);
+
+                }, 1000);
             });
 
         });
