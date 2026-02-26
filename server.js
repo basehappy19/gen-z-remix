@@ -1,3 +1,4 @@
+// server.js
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
@@ -9,30 +10,38 @@ const PORT = process.env.PORT || 5000;
 const distPath = path.join(__dirname, "dist");
 const publicPath = path.join(__dirname, "public");
 
-// ถ้ามี dist ให้เสิร์ฟ dist (production)
-// ถ้ายังไม่ build (เช่น dev ใหม่ ๆ) ให้ใช้ public
+// ถ้า build แล้วให้ใช้ dist/, ถ้ายังไม่ build ให้ใช้ public/
 const staticRoot = fs.existsSync(distPath) ? distPath : publicPath;
 
 console.log("Serving static from:", staticRoot);
 
-// gzip/deflate
+// gzip
 app.use(compression());
 
-// serve ไฟล์ static
+// serve static files
 app.use(express.static(staticRoot));
 
-// หน้า index
+const pagesRoot = path.join(staticRoot, "pages");
+
+// ⬅️ หน้า index จริง ๆ อยู่ใน /pages/index.html
 app.get("/", (req, res) => {
-    res.sendFile(path.join(staticRoot, "index.html"));
+    res.sendFile(path.join(pagesRoot, "index.html"));
 });
 
-// ตัวอย่าง route สำหรับ member.html ที่อยู่ใน /public/pages/member.html
+// ⬅️ หน้าอื่น เช่น member.html
 app.get("/member", (req, res) => {
-    res.sendFile(path.join(staticRoot, "pages", "member.html"));
+    res.sendFile(path.join(pagesRoot, "member.html"));
 });
 
-// app.get("*", (req, res) => {
-//     res.sendFile(path.join(staticRoot, "index.html"));
+// หากต้องการ fallback หน้าอื่นใน /pages แบบ auto
+// (เลือกใช้หรือไม่ก็ได้)
+// app.get("/:page", (req, res) => {
+//     const file = path.join(pagesRoot, `${req.params.page}.html`);
+//     if (fs.existsSync(file)) {
+//         res.sendFile(file);
+//     } else {
+//         res.status(404).send("Page not found");
+//     }
 // });
 
 app.listen(PORT, () => {
