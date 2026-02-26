@@ -3,143 +3,547 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Member Hub | Häagen-Dazs Thailand</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        hd: {
-                            burgundy: '#5b1424',
-                            gold: '#d4af37',
-                            cream: '#FCFAF7',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif']
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Member Hub | Häagen-Dazs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #FCFAF7; color: #5b1424; }
-        
-        .tier-card-gold {
-            background: linear-gradient(135deg, #5b1424 0%, #3d0d18 100%);
-            border: 1px solid #d4af37;
+        :root {
+            --burgundy: #4a0e1f;
+            --burgundy-mid: #6b1829;
+            --gold: #c9a84c;
+            --gold-light: #e8c96a;
+            --cream: #fdf8f0;
+            --cream-dark: #f5ede0;
+            --text-muted: #9c7a5e;
+            --white: #ffffff;
         }
-        
-        /* Tier Badge Styles (for progress bar or accents) */
-        .tier-bronze { color: #C68E68; }
-        .tier-silver { color: #BDC3C7; }
-        .tier-gold { color: #FCC201; }
-        .tier-platinum { color: #E0E0E0; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--burgundy);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(253, 248, 240, 0.88);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(74, 14, 31, 0.08);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover { color: var(--burgundy); }
+
+        .back-link svg { width: 16px; height: 16px; }
+
+        .page-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--burgundy);
+        }
+
+        /* Main */
+        main {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Membership Card */
+        .member-card {
+            position: relative;
+            background: linear-gradient(145deg, #5b1424 0%, #2a080e 60%, #4a0e1f 100%);
+            border-radius: 24px;
+            padding: 2rem 2.2rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(45, 7, 18, 0.35);
+            transition: transform 0.3s;
+        }
+
+        .member-card:hover { transform: translateY(-3px); }
+
+        /* Decorative orbs */
+        .card-orb1 {
+            position: absolute;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,168,76,0.18), transparent);
+            top: -60px; right: -40px;
+            pointer-events: none;
+        }
+
+        .card-orb2 {
+            position: absolute;
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,0,0,0.25), transparent);
+            bottom: -40px; left: -20px;
+            pointer-events: none;
+        }
+
+        /* Card grid line decoration */
+        .card-lines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 40px,
+                rgba(255,255,255,0.015) 40px,
+                rgba(255,255,255,0.015) 41px
+            );
+            pointer-events: none;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.8rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-label {
+            font-size: 9px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 6px;
+        }
+
+        .card-tier-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.03em;
+            line-height: 1;
+        }
+
+        .card-avatar {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(201,168,76,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .card-bottom { position: relative; z-index: 2; }
+
+        .card-pts-label {
+            font-size: 9px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 4px;
+        }
+
+        .card-pts-value {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            margin-bottom: 1.2rem;
+        }
+
+        .card-progress-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-msg { font-size: 11px; color: rgba(255,255,255,0.6); font-weight: 400; }
+        .progress-goal { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600; }
+
+        .card-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .card-fill {
+            height: 100%;
+            background: linear-gradient(90deg, rgba(201,168,76,0.6), var(--gold-light));
+            border-radius: 100px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Tier Levels */
+        .tier-journey {
+            background: white;
+            border-radius: 18px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(74, 14, 31, 0.06);
+            box-shadow: 0 4px 20px rgba(74, 14, 31, 0.04);
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--burgundy);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(74, 14, 31, 0.07);
+        }
+
+        .tier-steps {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .tier-step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .tier-step::after {
+            content: '';
+            position: absolute;
+            right: -50%;
+            top: 16px;
+            width: 100%;
+            height: 1.5px;
+            background: rgba(74, 14, 31, 0.1);
+            z-index: 0;
+        }
+
+        .tier-step:last-child::after { display: none; }
+
+        .tier-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+
+        .tier-dot.bronze { background: #f5e6d6; color: #a0622c; border: 2px solid #c68e68; }
+        .tier-dot.silver { background: #f0f2f4; color: #6e7f8d; border: 2px solid #bdc3c7; }
+        .tier-dot.gold-t { background: #fdf5d6; color: #9a6f1a; border: 2px solid #fcc201; }
+        .tier-dot.platinum { background: #f4f4f4; color: #666; border: 2px solid #bdbdbd; }
+        .tier-dot.active { transform: scale(1.2); box-shadow: 0 4px 14px rgba(74, 14, 31, 0.2); }
+        .tier-dot.achieved { background: var(--burgundy) !important; color: white !important; border-color: var(--burgundy) !important; }
+
+        .tier-name-label { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
+        .tier-pts-label { font-size: 9px; color: rgba(74, 14, 31, 0.4); }
+
+        /* Privileges */
+        .privileges {
+            margin-bottom: 2rem;
+        }
+
+        .privilege-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .priv-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.2rem;
+            border: 1px solid rgba(74, 14, 31, 0.06);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 12px rgba(74, 14, 31, 0.04);
+        }
+
+        .priv-card:hover {
+            border-color: rgba(74, 14, 31, 0.15);
+            box-shadow: 0 6px 20px rgba(74, 14, 31, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .priv-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            border: 1px solid rgba(74, 14, 31, 0.07);
+        }
+
+        .priv-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--burgundy);
+            margin-bottom: 2px;
+        }
+
+        .priv-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Activity */
+        .activity-section { }
+
+        .activity-list {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(74, 14, 31, 0.06);
+            box-shadow: 0 4px 20px rgba(74, 14, 31, 0.04);
+        }
+
+        .activity-item {
+            padding: 1rem 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(74, 14, 31, 0.04);
+            transition: background 0.15s;
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+        .activity-item:hover { background: rgba(253, 248, 240, 0.7); }
+
+        .activity-left { display: flex; align-items: center; gap: 12px; }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .activity-title { font-size: 0.82rem; font-weight: 600; color: var(--burgundy); }
+        .activity-date { font-size: 0.7rem; color: var(--text-muted); }
+
+        .activity-pts {
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pts-positive { color: #2ecc71; }
+        .pts-spend { color: var(--text-muted); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans">
+<body>
 
-    <header class="w-full p-4 md:p-6 flex justify-between items-center bg-white/80 backdrop-blur-md border-b border-hd-burgundy/10 sticky top-0 z-30">
-        <div class="flex items-center gap-4">
-            <a href="index.html" class="flex items-center gap-2 text-hd-burgundy hover:text-hd-gold transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                <span class="font-medium text-sm uppercase tracking-wide">Back to Remix</span>
-            </a>
+    <header>
+        <a href="index.html" class="back-link">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Remix
+        </a>
+        <div class="page-title">Member Hub</div>
+        <div style="width:60px"></div>
+    </header>
+
+    <main>
+
+        <!-- Membership Card -->
+        <div class="member-card">
+            <div class="card-lines"></div>
+            <div class="card-orb1"></div>
+            <div class="card-orb2"></div>
+
+            <div class="card-top">
+                <div>
+                    <p class="card-label">Häagen-Dazs Membership</p>
+                    <h2 class="card-tier-name" id="card-tier">Bronze</h2>
+                </div>
+                <div class="card-avatar">M</div>
+            </div>
+
+            <div class="card-bottom">
+                <p class="card-pts-label">Total Points</p>
+                <p class="card-pts-value" id="card-points">0</p>
+
+                <div class="card-progress-meta">
+                    <span class="progress-msg" id="progress-msg">Progress to Silver</span>
+                    <span class="progress-goal" id="next-goal">1,000 pts</span>
+                </div>
+                <div class="card-track">
+                    <div class="card-fill" id="points-bar"></div>
+                </div>
+            </div>
         </div>
-        <div class="text-hd-burgundy font-serif text-xl font-bold tracking-wider uppercase">
-            Member Hub
+
+        <!-- Tier Journey -->
+        <div class="tier-journey">
+            <h3 class="section-title">Tier Journey</h3>
+            <div class="tier-steps">
+                <div class="tier-step">
+                    <div class="tier-dot bronze" id="tier-bronze">B</div>
+                    <span class="tier-name-label">Bronze</span>
+                    <span class="tier-pts-label">0+</span>
+                </div>
+                <div class="tier-step">
+                    <div class="tier-dot silver" id="tier-silver">S</div>
+                    <span class="tier-name-label">Silver</span>
+                    <span class="tier-pts-label">1K+</span>
+                </div>
+                <div class="tier-step">
+                    <div class="tier-dot gold-t" id="tier-gold">G</div>
+                    <span class="tier-name-label">Gold</span>
+                    <span class="tier-pts-label">2.5K+</span>
+                </div>
+                <div class="tier-step">
+                    <div class="tier-dot platinum" id="tier-platinum">P</div>
+                    <span class="tier-name-label">Platinum</span>
+                    <span class="tier-pts-label">5K+</span>
+                </div>
+            </div>
         </div>
-        <div class="w-20"></div> </header>
 
-    <main class="flex-1 w-full max-w-3xl mx-auto p-6 md:p-10">
-        
-        <div class="tier-card-gold relative w-full aspect-[1.8/1] md:aspect-[2.2/1] rounded-2xl p-6 md:p-8 shadow-2xl overflow-hidden mb-10 transition-transform hover:scale-[1.01]">
-            <div class="absolute -top-10 -right-10 w-40 h-40 bg-hd-gold/20 rounded-full blur-2xl"></div>
-            <div class="absolute bottom-0 left-0 w-60 h-60 bg-black/20 rounded-full blur-3xl"></div>
-
-            <div class="relative z-10 flex flex-col justify-between h-full">
-                <div class="flex justify-between items-start text-white">
+        <!-- Privileges -->
+        <div class="privileges">
+            <h3 class="section-title">Your Privileges</h3>
+            <div class="privilege-grid">
+                <div class="priv-card">
+                    <div class="priv-icon">%</div>
                     <div>
-                        <p class="text-[10px] md:text-xs uppercase tracking-[0.2em] opacity-80 mb-1">Häagen-Dazs Membership</p>
-                        <h2 id="card-tier" class="font-serif text-3xl md:text-4xl font-bold text-hd-gold">Bronze</h2>
-                    </div>
-                    <div class="text-right">
-                         <div class="w-10 h-10 md:w-12 md:h-12 bg-white/10 rounded-full flex items-center justify-center border border-white/20">
-                             <span class="font-serif font-bold text-white text-lg">M</span>
-                         </div>
+                        <p class="priv-name" id="benefit-discount">5% Discount</p>
+                        <p class="priv-desc">All in-store purchases</p>
                     </div>
                 </div>
-
-                <div class="text-white">
-                    <p class="text-[10px] uppercase tracking-widest opacity-70 mb-1">Total Points</p>
-                    <p id="card-points" class="font-mono text-4xl md:text-5xl font-bold mb-4">0</p>
-                    
-                    <div class="flex justify-between text-[10px] mb-1 opacity-90 font-medium">
-                         <span id="progress-msg">Next Reward</span>
-                         <span id="next-goal">1,000 pts</span>
+                <div class="priv-card">
+                    <div class="priv-icon">🎂</div>
+                    <div>
+                        <p class="priv-name">Birthday Scoop</p>
+                        <p class="priv-desc">Free double scoop on birthday month</p>
                     </div>
-                    <div class="w-full bg-black/30 h-1.5 rounded-full overflow-hidden">
-                        <div id="points-bar" class="h-full bg-white transition-all duration-1000" style="width: 0%"></div>
+                </div>
+                <div class="priv-card">
+                    <div class="priv-icon">🎁</div>
+                    <div>
+                        <p class="priv-name">Early Access</p>
+                        <p class="priv-desc">New flavors &amp; seasonal drops first</p>
+                    </div>
+                </div>
+                <div class="priv-card">
+                    <div class="priv-icon">✦</div>
+                    <div>
+                        <p class="priv-name">Bonus Points</p>
+                        <p class="priv-desc">2× points on weekends</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="mb-10">
-            <h3 class="font-serif text-2xl text-hd-burgundy font-bold mb-6 flex items-center gap-3">
-                <span class="w-8 h-[1px] bg-hd-burgundy/20"></span>
-                Your Privileges
-                <span class="w-full h-[1px] bg-hd-burgundy/20"></span>
-            </h3>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                    <div class="w-12 h-12 rounded-full bg-hd-cream flex items-center justify-center text-hd-burgundy font-serif text-xl font-bold border border-hd-burgundy/10">
-                        %
-                    </div>
-                    <div>
-                        <h4 id="benefit-discount" class="text-hd-burgundy font-bold">5% Discount</h4>
-                        <p class="text-xs text-gray-500">Applicable on all in-store purchases.</p>
-                    </div>
-                </div>
-
-                <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                    <div class="w-12 h-12 rounded-full bg-hd-cream flex items-center justify-center text-hd-burgundy text-xl border border-hd-burgundy/10">
-                        🎂
-                    </div>
-                    <div>
-                        <h4 class="text-hd-burgundy font-bold">Birthday Scoop</h4>
-                        <p class="text-xs text-gray-500">Free double scoop during birthday month.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="font-serif text-xl text-hd-burgundy/70 font-bold mb-4">Recent Activity</h3>
-            <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-gray-50 flex justify-between items-center hover:bg-gray-50 transition-colors">
-                    <div class="flex items-center gap-3">
-                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+        <!-- Activity -->
+        <div class="activity-section">
+            <h3 class="section-title">Recent Activity</h3>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-left">
+                        <div class="activity-dot" style="background:#2ecc71"></div>
                         <div>
-                            <p class="text-sm font-bold text-hd-burgundy">Viral Campaign Reward</p>
-                            <p class="text-[10px] text-gray-400">Just Now</p>
+                            <p class="activity-title">Viral Campaign Reward</p>
+                            <p class="activity-date">Just now</p>
                         </div>
                     </div>
-                    <span class="font-mono text-sm font-bold text-green-600">+50 pts</span>
+                    <span class="activity-pts pts-positive">+50 pts</span>
                 </div>
-                <div class="p-4 border-b border-gray-50 flex justify-between items-center hover:bg-gray-50 transition-colors">
-                    <div class="flex items-center gap-3">
-                         <div class="w-2 h-2 rounded-full bg-hd-gold"></div>
-                         <div>
-                             <p class="text-sm font-medium text-gray-600">Store Purchase (Central World)</p>
-                             <p class="text-[10px] text-gray-400">Yesterday</p>
-                         </div>
+                <div class="activity-item">
+                    <div class="activity-left">
+                        <div class="activity-dot" style="background:#c9a84c"></div>
+                        <div>
+                            <p class="activity-title">Store Purchase — Central World</p>
+                            <p class="activity-date">Yesterday</p>
+                        </div>
                     </div>
-                    <span class="font-mono text-sm font-bold text-hd-burgundy">+120 pts</span>
+                    <span class="activity-pts pts-positive">+120 pts</span>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-left">
+                        <div class="activity-dot" style="background:#ddd"></div>
+                        <div>
+                            <p class="activity-title">Points Redeemed — Free Scoop</p>
+                            <p class="activity-date">3 days ago</p>
+                        </div>
+                    </div>
+                    <span class="activity-pts pts-spend">−200 pts</span>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-left">
+                        <div class="activity-dot" style="background:#c9a84c"></div>
+                        <div>
+                            <p class="activity-title">Store Purchase — Siam Paragon</p>
+                            <p class="activity-date">1 week ago</p>
+                        </div>
+                    </div>
+                    <span class="activity-pts pts-positive">+280 pts</span>
                 </div>
             </div>
         </div>
@@ -147,40 +551,58 @@
     </main>
 
     <script>
-        // --- Shared Logic ---
         const getPoints = () => parseInt(localStorage.getItem('hd_points') || '850');
-        
-        const tiers = [
-            { name: 'Bronze', min: 0, max: 999, discount: '5%' },
-            { name: 'Silver', min: 1000, max: 2499, discount: '10%' },
-            { name: 'Gold', min: 2500, max: 4999, discount: '15%' },
-            { name: 'Platinum', min: 5000, max: Infinity, discount: '20%' }
+
+        const TIERS = [
+            { name: 'Bronze',   min: 0,    max: 999,      discount: '5%',  id: 'tier-bronze' },
+            { name: 'Silver',   min: 1000, max: 2499,     discount: '10%', id: 'tier-silver' },
+            { name: 'Gold',     min: 2500, max: 4999,     discount: '15%', id: 'tier-gold' },
+            { name: 'Platinum', min: 5000, max: Infinity, discount: '20%', id: 'tier-platinum' },
         ];
 
         document.addEventListener('DOMContentLoaded', () => {
             const points = getPoints();
-            const currentTier = tiers.find(t => points >= t.min && (t.max === Infinity || points <= t.max));
-            const nextTier = tiers.find(t => points < t.min);
+            const current = TIERS.find(t => points >= t.min && points <= t.max);
+            const next = TIERS.find(t => points < t.min);
 
-            // Update UI
-            document.getElementById('card-points').textContent = points.toLocaleString();
-            document.getElementById('card-tier').textContent = currentTier.name;
-            document.getElementById('benefit-discount').textContent = `${currentTier.discount} Discount`;
+            // Animate points counter
+            const ptEl = document.getElementById('card-points');
+            let count = 0;
+            const target = points;
+            const duration = 900;
+            const step = target / (duration / 16);
+            const tick = setInterval(() => {
+                count = Math.min(count + step, target);
+                ptEl.textContent = Math.round(count).toLocaleString();
+                if (count >= target) clearInterval(tick);
+            }, 16);
 
-            // Progress Bar
-            if (nextTier) {
-                const range = nextTier.min - currentTier.min;
-                const current = points - currentTier.min;
-                const percent = Math.min(100, Math.max(0, (current / range) * 100));
-                
-                document.getElementById('points-bar').style.width = `${percent}%`;
-                document.getElementById('progress-msg').textContent = `Progress to ${nextTier.name}`;
-                document.getElementById('next-goal').textContent = `${nextTier.min.toLocaleString()} pts`;
+            document.getElementById('card-tier').textContent = current.name;
+            document.getElementById('benefit-discount').textContent = `${current.discount} Discount`;
+
+            // Progress
+            if (next) {
+                const range = next.min - current.min;
+                const progress = points - current.min;
+                const pct = Math.min(100, (progress / range) * 100);
+                setTimeout(() => document.getElementById('points-bar').style.width = pct + '%', 100);
+                document.getElementById('progress-msg').textContent = `Progress to ${next.name}`;
+                document.getElementById('next-goal').textContent = next.min.toLocaleString() + ' pts';
             } else {
-                document.getElementById('points-bar').style.width = '100%';
-                document.getElementById('progress-msg').textContent = 'Max Tier Reached';
+                setTimeout(() => document.getElementById('points-bar').style.width = '100%', 100);
+                document.getElementById('progress-msg').textContent = 'Platinum — Max Tier';
                 document.getElementById('next-goal').textContent = '';
             }
+
+            // Highlight tier dots
+            TIERS.forEach(tier => {
+                const el = document.getElementById(tier.id);
+                if (tier.name === current.name) {
+                    el.classList.add('active', 'achieved');
+                } else if (points >= tier.min) {
+                    el.classList.add('achieved');
+                }
+            });
         });
     </script>
 </body>

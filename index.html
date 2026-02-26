@@ -3,387 +3,1059 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Remix Your Slice | Häagen-Dazs Thailand</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        hd: {
-                            burgundy: '#5b1424', // สีแดงเลือดหมูหลัก
-                            gold: '#d4af37',
-                            cream: '#FCFAF7', // สีพื้นหลังใหม่
-                            gray: '#555555'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif']
-                    },
-                    animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-10px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Remix Your Slice | Häagen-Dazs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #FCFAF7; color: #5b1424; }
-        
-        .panel-light {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(91, 20, 36, 0.1);
-            box-shadow: 0 4px 20px rgba(91, 20, 36, 0.05);
+        :root {
+            --burgundy: #4a0e1f;
+            --burgundy-mid: #6b1829;
+            --burgundy-light: #8b2234;
+            --gold: #c9a84c;
+            --gold-light: #e8c96a;
+            --cream: #fdf8f0;
+            --cream-dark: #f5ede0;
+            --text-muted: #9c7a5e;
+            --white: #ffffff;
         }
 
-        .flavor-btn.active, .topping-btn.active {
-            border-color: #5b1424;
-            background-color: #5b1424;
-            color: white;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--burgundy);
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-        
-        /* Custom Scrollbar for Light Theme */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #FCFAF7; }
-        ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 4px; }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(253, 248, 240, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(74, 14, 31, 0.08);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--burgundy);
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .member-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            border: 1px solid rgba(74, 14, 31, 0.1);
+            border-radius: 100px;
+            padding: 6px 16px 6px 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .member-pill:hover {
+            border-color: var(--burgundy);
+            box-shadow: 0 4px 16px rgba(74, 14, 31, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--burgundy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.85rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .member-info { text-align: right; }
+        .member-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); display: block; }
+        .member-pts { font-size: 0.8rem; font-weight: 600; color: var(--burgundy); }
+
+        /* Main layout */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            max-width: 1280px;
+            margin: 0 auto;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* Left: Visual stage */
+        .stage {
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background: linear-gradient(145deg, #fdf8f0, #f7ede2);
+            border-right: 1px solid rgba(74, 14, 31, 0.06);
+            overflow: hidden;
+        }
+
+        .stage-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 168, 76, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .ice-cream-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-14px); }
+        }
+
+        .ice-cream-container img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .layer-cup { z-index: 10; filter: drop-shadow(0 30px 30px rgba(74, 14, 31, 0.25)); }
+        .layer-scoop { z-index: 20; }
+        .layer-topping { z-index: 30; }
+
+        .creation-title {
+            margin-top: 2.5rem;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .creation-eyebrow {
+            font-size: 9px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .creation-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.2rem;
+            font-weight: 600;
+            color: var(--burgundy);
+            line-height: 1;
+            letter-spacing: -0.01em;
+            min-height: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        /* Decorative corners */
+        .corner-deco {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            opacity: 0.12;
+        }
+        .corner-tl { top: 24px; left: 24px; border-top: 2px solid var(--burgundy); border-left: 2px solid var(--burgundy); }
+        .corner-br { bottom: 24px; right: 24px; border-bottom: 2px solid var(--burgundy); border-right: 2px solid var(--burgundy); }
+
+        /* Right: Controls */
+        .controls {
+            padding: 3rem 2.5rem;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .section-heading {
+            font-size: 9px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        /* Name input */
+        .name-section { margin-bottom: 2.5rem; }
+
+        .name-input {
+            width: 100%;
+            background: none;
+            border: none;
+            border-bottom: 1.5px solid rgba(74, 14, 31, 0.15);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 400;
+            color: var(--burgundy);
+            padding: 8px 0;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .name-input::placeholder { color: rgba(74, 14, 31, 0.2); }
+        .name-input:focus { border-color: var(--gold); }
+
+        /* Flavor section */
+        .flavor-section { margin-bottom: 2.5rem; }
+
+        .flavor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .flavor-btn {
+            border: 1.5px solid rgba(74, 14, 31, 0.1);
+            border-radius: 12px;
+            padding: 14px 8px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flavor-btn:hover {
+            border-color: var(--burgundy-mid);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 14, 31, 0.1);
+        }
+
+        .flavor-btn.active {
+            border-color: var(--burgundy);
+            background: var(--burgundy);
+        }
+
+        .flavor-btn.active .flavor-name { color: white; }
+        .flavor-btn.active .flavor-dot { box-shadow: 0 0 0 3px rgba(255,255,255,0.4); }
+
+        .flavor-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+        }
+
+        .flavor-name {
+            font-size: 9px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--burgundy);
+            font-weight: 500;
+            transition: color 0.2s;
+            text-align: center;
+        }
+
+        /* Topping section */
+        .topping-section { margin-bottom: 2.5rem; }
+
+        .topping-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .topping-btn {
+            border: 1.5px solid rgba(74, 14, 31, 0.1);
+            border-radius: 12px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .topping-btn:hover {
+            border-color: var(--burgundy-mid);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 14, 31, 0.1);
+        }
+
+        .topping-btn.active {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, #fdf5e0, #fff9ed);
+        }
+
+        .topping-emoji { font-size: 1.4rem; }
+
+        .topping-name {
+            font-size: 9px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--burgundy);
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* CTA */
+        .cta-section {
+            border-top: 1px solid rgba(74, 14, 31, 0.07);
+            padding-top: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .share-btn {
+            width: 100%;
+            background: var(--burgundy);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 18px 24px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .share-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(201, 168, 76, 0.2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .share-btn:hover { background: var(--burgundy-light); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(74, 14, 31, 0.3); }
+        .share-btn:hover::before { opacity: 1; }
+        .share-btn:active { transform: translateY(0); }
+
+        .share-icon {
+            width: 18px;
+            height: 18px;
+            fill: var(--gold);
+        }
+
+        .cta-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+
+        .cta-note strong { color: var(--gold); }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 5, 12, 0.6);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 440px;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 40px 80px rgba(30, 5, 12, 0.4);
+        }
+
+        .modal-overlay.open .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-likes { padding: 2.5rem; }
+        .modal-header { text-align: center; margin-bottom: 1.5rem; }
+
+        .modal-heart-wrap {
+            width: 72px;
+            height: 72px;
+            background: #fff5f7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border: 1.5px solid rgba(74, 14, 31, 0.08);
+        }
+
+        .modal-heart {
+            font-size: 2rem;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .modal-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--burgundy);
+            margin-bottom: 6px;
+        }
+
+        .modal-subtitle { font-size: 0.85rem; color: var(--text-muted); }
+        .modal-subtitle strong { color: var(--gold); font-weight: 600; }
+
+        .progress-wrap { margin: 1.5rem 0; }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+        .progress-count { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--burgundy); font-weight: 700; }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #f0e8dd;
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--burgundy), var(--gold));
+            border-radius: 100px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+
+        .like-btn {
+            width: 100%;
+            border: 1.5px solid rgba(74, 14, 31, 0.15);
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--burgundy);
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .like-btn:hover {
+            background: #fff5f7;
+            border-color: var(--burgundy);
+            box-shadow: 0 4px 16px rgba(74, 14, 31, 0.1);
+        }
+
+        .like-btn:active { transform: scale(0.97); }
+
+        /* QR section */
+        .modal-qr {
+            background: linear-gradient(160deg, var(--burgundy) 0%, #2d0712 100%);
+            padding: 2.5rem;
+            text-align: center;
+            display: none;
+        }
+
+        .modal-qr-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .modal-qr-sub { font-size: 0.78rem; color: rgba(255,255,255,0.55); margin-bottom: 1.5rem; }
+
+        .qr-frame {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .scan-btn {
+            width: 100%;
+            background: var(--gold);
+            color: var(--burgundy);
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .scan-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(74, 14, 31, 0.06);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover { background: rgba(74, 14, 31, 0.12); color: var(--burgundy); }
+
+        /* Section divider */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .divider-line { flex: 1; height: 1px; background: rgba(74, 14, 31, 0.07); }
+
+        .divider-gem {
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            transform: rotate(45deg);
+            flex-shrink: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            main { grid-template-columns: 1fr; }
+            .stage { position: static; height: auto; padding: 2.5rem 2rem 1rem; }
+            .controls { padding: 2rem 1.5rem 3rem; }
+            .flavor-grid { grid-template-columns: repeat(4, 1fr); }
+            .ice-cream-container { width: 220px; height: 220px; }
+            .creation-name { font-size: 2.4rem; }
+        }
+
+        @media (max-width: 500px) {
+            .flavor-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+            .topping-grid { gap: 7px; }
+        }
+
+        /* Badge pulse */
+        .noti-dot {
+            display: none;
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+            border: 2px solid white;
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans overflow-x-hidden">
+<body>
 
-    <header class="w-full p-4 md:p-6 flex justify-between items-center z-30 sticky top-0 bg-white/80 backdrop-blur-md border-b border-hd-burgundy/10">
-        <div class="flex items-center gap-4">
-            <div class="text-hd-burgundy font-serif text-2xl font-bold tracking-wider uppercase cursor-pointer">
-                Häagen-Dazs
-            </div>
-        </div>
+    <header>
+        <div class="logo">Häagen<span>‑</span>Dazs</div>
 
-        <a href="member.html" class="flex items-center gap-3 bg-white border border-hd-burgundy/20 rounded-full px-4 py-2 hover:border-hd-burgundy transition-all shadow-sm group">
-            <div class="text-right hidden md:block">
-                <p class="text-[10px] text-gray-500 uppercase tracking-widest">My Account</p>
-                <p id="header-points" class="text-hd-burgundy font-serif text-sm font-bold leading-none">Loading...</p>
+        <a href="member.html" class="member-pill">
+            <div class="member-info">
+                <span class="member-label">My Account</span>
+                <span id="header-points" class="member-pts">Loading…</span>
             </div>
-            <div class="relative">
-                <div class="w-8 h-8 rounded-full bg-hd-burgundy flex items-center justify-center">
-                    <span class="font-serif text-xs text-white">M</span>
-                </div>
-                <div id="noti-badge" class="absolute -top-1 -right-1 w-3 h-3 bg-hd-gold rounded-full border-2 border-white animate-pulse hidden"></div>
+            <div class="member-avatar" style="position:relative;">
+                M
+                <div class="noti-dot" id="noti-badge"></div>
             </div>
         </a>
     </header>
 
-    <main class="flex-1 flex flex-col lg:flex-row w-full max-w-7xl mx-auto p-4 lg:p-8 gap-8 z-10 relative">
-        
-        <section class="w-full lg:w-1/2 flex flex-col items-center justify-center min-h-[40vh] lg:min-h-0 relative">
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div class="w-72 h-72 bg-hd-gold/20 rounded-full blur-[80px]"></div>
+    <main>
+        <!-- LEFT: STAGE -->
+        <section class="stage">
+            <div class="corner-deco corner-tl"></div>
+            <div class="corner-deco corner-br"></div>
+            <div class="stage-glow"></div>
+
+            <div class="ice-cream-container">
+                <img class="layer-cup" id="layer-cup" src="" alt="Cup">
+                <img class="layer-scoop" id="layer-scoop" src="" alt="Scoop">
+                <img class="layer-topping" id="layer-topping" src="" alt="Topping">
             </div>
 
-            <div class="relative w-72 h-72 md:w-96 md:h-96 flex items-center justify-center drop-shadow-2xl animate-float">
-                <img id="layer-cup" class="absolute w-full h-full object-contain z-10" src="" alt="HD Cup">
-                <img id="layer-scoop" class="absolute w-full h-full object-contain z-20" src="" alt="Ice Cream Scoop">
-                <img id="layer-topping" class="absolute w-full h-full object-contain z-30 opacity-0 scale-95" src="" alt="Toppings">
-            </div>
-
-            <div class="mt-8 text-center z-10">
-                <p class="text-hd-gold uppercase tracking-[0.2em] text-[10px] font-bold mb-2">My Masterpiece</p>
-                <h1 id="dynamic-heading" class="font-serif text-4xl md:text-5xl font-bold text-hd-burgundy break-words max-w-md mx-auto">
-                    The Classic
-                </h1>
+            <div class="creation-title">
+                <p class="creation-eyebrow">✦ My Masterpiece ✦</p>
+                <h1 class="creation-name" id="dynamic-heading">The Classic</h1>
             </div>
         </section>
 
-        <section class="w-full lg:w-1/2 flex flex-col gap-6 panel-light p-6 md:p-10 rounded-2xl z-10">
-            
-            <div class="space-y-2">
-                <label class="text-hd-gray uppercase tracking-widest text-[10px] font-semibold">Name Creation</label>
-                <input type="text" id="icecream-name" placeholder="Name your remix..." maxlength="20"
-                    class="w-full bg-transparent border-b border-hd-burgundy/30 focus:border-hd-burgundy text-hd-burgundy font-serif text-2xl py-2 outline-none transition-colors placeholder:text-gray-300">
+        <!-- RIGHT: CONTROLS -->
+        <section class="controls">
+
+            <!-- Name -->
+            <div class="name-section">
+                <p class="section-heading">✦ Name Your Creation</p>
+                <input class="name-input" id="icecream-name" type="text" placeholder="Give it a name…" maxlength="22">
             </div>
 
-            <div class="space-y-3">
-                <label class="text-hd-burgundy uppercase tracking-widest text-[10px] font-bold">Base Flavor</label>
-                <div class="grid grid-cols-3 gap-3">
-                    <button data-flavor="vanilla" class="flavor-btn active border border-gray-200 rounded-lg p-3 flex flex-col items-center gap-2 transition-all hover:border-hd-burgundy">
-                        <div class="w-6 h-6 rounded-full bg-[#F3E5AB] shadow-sm"></div>
-                        <span class="text-[10px] uppercase tracking-wide font-medium">Vanilla</span>
+            <!-- Base Flavor -->
+            <div class="flavor-section">
+                <div class="section-divider">
+                    <div class="divider-line"></div>
+                    <p class="section-heading" style="margin:0">Base Flavor</p>
+                    <div class="divider-gem"></div>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="flavor-grid">
+                    <button class="flavor-btn active" data-flavor="vanilla">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #fef9e7, #f3d89e);"></div>
+                        <span class="flavor-name">Vanilla</span>
                     </button>
-                    <button data-flavor="matcha" class="flavor-btn border border-gray-200 rounded-lg p-3 flex flex-col items-center gap-2 transition-all hover:border-hd-burgundy">
-                        <div class="w-6 h-6 rounded-full bg-[#A5C989] shadow-sm"></div>
-                        <span class="text-[10px] uppercase tracking-wide font-medium">Matcha</span>
+                    <button class="flavor-btn" data-flavor="matcha">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #d4edaa, #7aad3a);"></div>
+                        <span class="flavor-name">Matcha</span>
                     </button>
-                    <button data-flavor="chocolate" class="flavor-btn border border-gray-200 rounded-lg p-3 flex flex-col items-center gap-2 transition-all hover:border-hd-burgundy">
-                        <div class="w-6 h-6 rounded-full bg-[#5D4037] shadow-sm"></div>
-                        <span class="text-[10px] uppercase tracking-wide font-medium">Choco</span>
+                    <button class="flavor-btn" data-flavor="chocolate">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #8b5e3c, #3e1c0a);"></div>
+                        <span class="flavor-name">Choco</span>
+                    </button>
+                    <button class="flavor-btn" data-flavor="strawberry">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #ff8fa3, #d1284e);"></div>
+                        <span class="flavor-name">Straw.</span>
+                    </button>
+                    <button class="flavor-btn" data-flavor="blueberry">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #9b7fe8, #3a1c7a);"></div>
+                        <span class="flavor-name">Blueb.</span>
+                    </button>
+                    <button class="flavor-btn" data-flavor="mango">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #ffd76e, #f8a500);"></div>
+                        <span class="flavor-name">Mango</span>
+                    </button>
+                    <button class="flavor-btn" data-flavor="pistachio">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #c8dba0, #5a8a3c);"></div>
+                        <span class="flavor-name">Pistac.</span>
+                    </button>
+                    <button class="flavor-btn" data-flavor="caramel">
+                        <div class="flavor-dot" style="background: radial-gradient(circle at 35% 35%, #f5d088, #b57a20);"></div>
+                        <span class="flavor-name">Caramel</span>
                     </button>
                 </div>
             </div>
 
-            <div class="space-y-3">
-                <label class="text-hd-burgundy uppercase tracking-widest text-[10px] font-bold flex justify-between">
-                    Premium Toppings
-                    <span class="text-hd-gold">Select One</span>
-                </label>
-                <div class="grid grid-cols-3 gap-3 max-h-48 overflow-y-auto pr-1">
-                    <button data-topping="none" class="topping-btn active border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-2 hover:border-hd-burgundy">
-                        <span class="text-[10px] font-medium">No Topping</span>
+            <!-- Toppings -->
+            <div class="topping-section">
+                <div class="section-divider">
+                    <div class="divider-line"></div>
+                    <p class="section-heading" style="margin:0">Premium Toppings</p>
+                    <div class="divider-gem"></div>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="topping-grid">
+                    <button class="topping-btn active" data-topping="none">
+                        <span class="topping-emoji">✨</span>
+                        <span class="topping-name">Plain</span>
                     </button>
-                    <button data-topping="almonds" class="topping-btn border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-2 hover:border-hd-burgundy">
-                        <span class="text-[10px] font-medium">Almonds</span>
+                    <button class="topping-btn" data-topping="almonds">
+                        <span class="topping-emoji">🪨</span>
+                        <span class="topping-name">Almonds</span>
                     </button>
-                    <button data-topping="gold" class="topping-btn border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-2 hover:border-hd-burgundy">
-                        <span class="text-[10px] font-medium">Gold Flakes</span>
+                    <button class="topping-btn" data-topping="gold">
+                        <span class="topping-emoji">🌟</span>
+                        <span class="topping-name">Gold Flakes</span>
                     </button>
-                    <button data-topping="strawberry" class="topping-btn border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-2 hover:border-hd-burgundy">
-                        <span class="text-[10px] font-medium">Strawberry</span>
+                    <button class="topping-btn" data-topping="strawberry">
+                        <span class="topping-emoji">🍓</span>
+                        <span class="topping-name">Strawberry</span>
                     </button>
-                    <button data-topping="cookie" class="topping-btn border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-2 hover:border-hd-burgundy">
-                        <span class="text-[10px] font-medium">Cookie</span>
+                    <button class="topping-btn" data-topping="cookie">
+                        <span class="topping-emoji">🍪</span>
+                        <span class="topping-name">Cookie Crumble</span>
                     </button>
-                    <button data-topping="sprinkles" class="topping-btn border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-2 hover:border-hd-burgundy">
-                        <span class="text-[10px] font-medium">Rainbow</span>
+                    <button class="topping-btn" data-topping="sprinkles">
+                        <span class="topping-emoji">🎊</span>
+                        <span class="topping-name">Rainbow</span>
+                    </button>
+                    <button class="topping-btn" data-topping="chocochip">
+                        <span class="topping-emoji">🍫</span>
+                        <span class="topping-name">Choco Chips</span>
+                    </button>
+                    <button class="topping-btn" data-topping="caramelsauce">
+                        <span class="topping-emoji">🍯</span>
+                        <span class="topping-name">Caramel Drizzle</span>
+                    </button>
+                    <button class="topping-btn" data-topping="mochi">
+                        <span class="topping-emoji">🧁</span>
+                        <span class="topping-name">Mochi Bites</span>
+                    </button>
+                    <button class="topping-btn" data-topping="raspberrysauce">
+                        <span class="topping-emoji">🫐</span>
+                        <span class="topping-name">Berry Coulis</span>
+                    </button>
+                    <button class="topping-btn" data-topping="brownie">
+                        <span class="topping-emoji">🟫</span>
+                        <span class="topping-name">Brownie Chunk</span>
+                    </button>
+                    <button class="topping-btn" data-topping="coconut">
+                        <span class="topping-emoji">🥥</span>
+                        <span class="topping-name">Coconut Flakes</span>
                     </button>
                 </div>
             </div>
 
-            <div class="mt-auto pt-6 border-t border-hd-burgundy/10">
-                <button id="start-viral-btn" class="w-full bg-hd-burgundy text-white py-4 rounded-xl font-bold uppercase tracking-widest text-sm hover:bg-[#4a101d] transition-all shadow-lg flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4 text-hd-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
-                    Share & Get Likes
+            <!-- CTA -->
+            <div class="cta-section">
+                <button class="share-btn" id="start-viral-btn">
+                    <svg class="share-icon" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+                    Share &amp; Collect Likes
                 </button>
-                <p class="text-center text-[10px] text-hd-gray mt-3">Collect 20 Likes to unlock your 50 Points Reward!</p>
+                <p class="cta-note">Collect <strong>20 Likes</strong> → Unlock 50 Points Reward</p>
             </div>
+
         </section>
     </main>
 
-    <div id="viral-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-        <div class="absolute inset-0 bg-hd-burgundy/40 backdrop-blur-sm" id="viral-backdrop"></div>
-        <div class="relative w-full max-w-md mx-4 bg-white border border-hd-burgundy/10 rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="viral-content">
-            
-            <button id="close-viral" class="absolute top-4 right-4 text-gray-400 hover:text-hd-burgundy z-20">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    <!-- MODAL -->
+    <div class="modal-overlay" id="viral-modal">
+        <div class="modal-box" style="position:relative;">
+
+            <button class="modal-close" id="close-viral">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 1l12 12M13 1L1 13"/>
+                </svg>
             </button>
 
-            <div id="step-likes" class="p-8 text-center">
-                <div class="w-20 h-20 bg-hd-cream rounded-full flex items-center justify-center mx-auto mb-4 border border-hd-burgundy/10">
-                    <svg class="w-10 h-10 text-hd-burgundy fill-current animate-bounce" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
-                </div>
-                <h3 class="font-serif text-2xl text-hd-burgundy font-bold mb-2">Viral Challenge!</h3>
-                <p class="text-gray-500 text-sm mb-6">Collect <span class="text-hd-gold font-bold">20 Likes</span> to unlock your Reward QR Code.</p>
-
-                <div class="mb-2 flex justify-between text-xs font-bold text-gray-400 uppercase">
-                    <span>Progress</span>
-                    <span id="like-counter-text" class="text-hd-burgundy">0 / 20</span>
-                </div>
-                <div class="w-full bg-gray-100 h-4 rounded-full overflow-hidden mb-6">
-                    <div id="like-progress" class="h-full bg-gradient-to-r from-hd-burgundy to-hd-gold transition-all duration-300" style="width: 0%"></div>
+            <!-- STEP 1: Likes -->
+            <div class="modal-likes" id="step-likes">
+                <div class="modal-header">
+                    <div class="modal-heart-wrap">
+                        <span class="modal-heart">♥</span>
+                    </div>
+                    <h3 class="modal-title">Viral Challenge</h3>
+                    <p class="modal-subtitle">Collect <strong>20 Likes</strong> to unlock your reward QR Code</p>
                 </div>
 
-                <button id="simulate-like-btn" class="w-full bg-white border border-gray-200 text-hd-burgundy font-bold py-3 rounded-xl hover:bg-gray-50 hover:border-hd-burgundy transition-all flex items-center justify-center gap-2 shadow-sm">
-                    <svg class="w-5 h-5 text-hd-burgundy" fill="currentColor" viewBox="0 0 20 20"><path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" /></svg>
-                    Simulate +1 Like
+                <div class="progress-wrap">
+                    <div class="progress-labels">
+                        <span class="progress-label">Progress</span>
+                        <span class="progress-count" id="like-counter-text">0 / 20</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="like-progress"></div>
+                    </div>
+                </div>
+
+                <button class="like-btn" id="simulate-like-btn">
+                    <span>👍</span> Simulate +1 Like
                 </button>
             </div>
 
-            <div id="step-qr" class="hidden p-8 text-center bg-hd-burgundy">
-                <h3 class="font-serif text-2xl text-white mb-1">Reward Unlocked!</h3>
-                <p class="text-white/70 text-xs mb-6">Show this QR Code to staff to claim points.</p>
+            <!-- STEP 2: QR -->
+            <div class="modal-qr" id="step-qr">
+                <h3 class="modal-qr-title">Reward Unlocked!</h3>
+                <p class="modal-qr-sub">Show this QR Code to staff to claim your points</p>
 
-                <div class="bg-white p-4 rounded-xl w-48 h-48 mx-auto mb-6 shadow-2xl">
-                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <div class="qr-frame">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
                         <rect width="100" height="100" fill="white"/>
-                        <path d="M10 10h20v20h-20z M40 10h20v20h-20z M70 10h20v20h-20z M10 40h20v20h-20z M40 40h20v20h-20z M70 40h20v20h-20z M10 70h20v20h-20z M40 70h20v20h-20z M70 70h20v20h-20z" fill="#5b1424" opacity="0.2"/>
-                        <rect x="15" y="15" width="10" height="10" fill="#5b1424"/>
-                        <rect x="75" y="15" width="10" height="10" fill="#5b1424"/>
-                        <rect x="15" y="75" width="10" height="10" fill="#5b1424"/>
-                        <rect x="35" y="35" width="10" height="10" fill="#5b1424"/>
-                        <rect x="55" y="35" width="10" height="10" fill="#5b1424"/>
-                        <rect x="35" y="55" width="10" height="10" fill="#5b1424"/>
-                        <rect x="55" y="55" width="10" height="10" fill="#5b1424"/>
-                        <rect x="45" y="45" width="10" height="10" fill="#5b1424"/>
+                        <!-- Finder patterns -->
+                        <rect x="10" y="10" width="22" height="22" fill="none" stroke="#4a0e1f" stroke-width="3"/>
+                        <rect x="15" y="15" width="12" height="12" fill="#4a0e1f"/>
+                        <rect x="68" y="10" width="22" height="22" fill="none" stroke="#4a0e1f" stroke-width="3"/>
+                        <rect x="73" y="15" width="12" height="12" fill="#4a0e1f"/>
+                        <rect x="10" y="68" width="22" height="22" fill="none" stroke="#4a0e1f" stroke-width="3"/>
+                        <rect x="15" y="73" width="12" height="12" fill="#4a0e1f"/>
+                        <!-- Data modules -->
+                        <rect x="38" y="10" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="46" y="10" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="54" y="10" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="38" y="18" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="54" y="18" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="46" y="26" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="10" y="38" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="18" y="38" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="26" y="46" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="38" y="38" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="46" y="38" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="54" y="46" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="62" y="38" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="38" y="54" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="54" y="54" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="46" y="62" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="10" y="54" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="26" y="62" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="62" y="54" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="68" y="62" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="76" y="54" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="84" y="38" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="38" y="76" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="46" y="84" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="54" y="76" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="62" y="84" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="76" y="76" width="5" height="5" fill="#4a0e1f"/>
+                        <rect x="84" y="68" width="5" height="5" fill="#4a0e1f"/>
+                        <!-- Center logo area -->
+                        <rect x="42" y="42" width="16" height="16" rx="2" fill="#4a0e1f"/>
+                        <text x="50" y="53" fill="#c9a84c" font-family="serif" font-size="9" text-anchor="middle" font-weight="bold">HD</text>
                     </svg>
                 </div>
 
-                <button id="simulate-scan-btn" class="w-full bg-hd-gold text-hd-burgundy font-bold py-3 rounded-xl hover:bg-yellow-400 transition-colors shadow-lg animate-pulse">
-                    [Shop Staff] Scan QR Code
-                </button>
+                <button class="scan-btn" id="simulate-scan-btn">⚡ Staff: Scan to Award Points</button>
             </div>
 
         </div>
     </div>
 
     <script>
-        // --- Shared Logic via LocalStorage ---
         const getPoints = () => parseInt(localStorage.getItem('hd_points') || '850');
         const setPoints = (pts) => localStorage.setItem('hd_points', pts);
 
+        const esc = (s) => encodeURIComponent(s);
+
+        const createSvgUri = (svg) => 'data:image/svg+xml;charset=utf-8,' + esc(svg);
+
+        // SVG assets
+        const CUP_SVG = `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6b1829"/>
+              <stop offset="100%" stop-color="#2d0712"/>
+            </linearGradient>
+            <filter id="cs"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#2d0712" flood-opacity="0.3"/></filter>
+          </defs>
+          <!-- Cup body -->
+          <path d="M38 170 L22 85 L178 85 L162 170 C157 195, 43 195, 38 170Z" fill="url(#cg)" filter="url(#cs)"/>
+          <!-- Rim band -->
+          <rect x="16" y="76" width="168" height="16" rx="7" fill="#c9a84c"/>
+          <!-- Logo circle -->
+          <circle cx="100" cy="140" r="28" fill="rgba(255,255,255,0.07)" stroke="rgba(201,168,76,0.3)" stroke-width="1.5"/>
+          <text x="100" y="148" fill="#c9a84c" font-family="Georgia,serif" font-size="18" text-anchor="middle" font-weight="bold">HD</text>
+          <!-- Highlight -->
+          <path d="M50 90 Q60 100 55 130 Q53 145 50 160" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none" stroke-linecap="round"/>
+        </svg>`;
+
+        const FLAVORS = {
+            vanilla:    `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#fff8e1"/><stop offset="100%" stop-color="#e8c97a"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            matcha:     `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#d4edaa"/><stop offset="100%" stop-color="#5a8a2a"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            chocolate:  `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#8b5e3c"/><stop offset="100%" stop-color="#2e0f05"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            strawberry: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffaabb"/><stop offset="100%" stop-color="#c82a4e"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            blueberry:  `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#b39ddb"/><stop offset="100%" stop-color="#311b6b"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            mango:      `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffe080"/><stop offset="100%" stop-color="#e09000"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            pistachio:  `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#d5e8a8"/><stop offset="100%" stop-color="#4a7a28"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            caramel:    `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#f8d88a"/><stop offset="100%" stop-color="#9a5e10"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+        };
+
+        const TOPPINGS = {
+            none: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"></svg>`,
+            almonds: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#7a4f2e" opacity="0.9"><ellipse cx="75" cy="45" rx="5" ry="10" transform="rotate(25 75 45)"/><ellipse cx="125" cy="40" rx="5" ry="10" transform="rotate(-15 125 40)"/><ellipse cx="100" cy="30" rx="4" ry="9" transform="rotate(5 100 30)"/><ellipse cx="58" cy="68" rx="5" ry="9" transform="rotate(55 58 68)"/><ellipse cx="142" cy="60" rx="4" ry="9" transform="rotate(-40 142 60)"/><ellipse cx="90" cy="70" rx="4" ry="8" transform="rotate(-10 90 70)"/></g></svg>`,
+            gold: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#e8c96a"><polygon points="78,22 82,28 78,34 74,28"/><rect x="118" y="36" width="9" height="9" transform="rotate(45 122 40)"/><polygon points="50,58 60,62 50,66"/><polygon points="148,48 153,58 143,53"/><polygon points="95,26 100,20 105,26 100,32"/><circle cx="135" cy="25" r="3"/><circle cx="68" cy="38" r="2.5"/></g></svg>`,
+            strawberry: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.92"><path d="M65 38 Q82 68, 100 46 Q118 24, 135 50 Q118 82, 100 92 Q82 82, 65 38Z" fill="#e53935"/><path d="M68 36 C82 50, 118 50, 132 36" stroke="#c62828" stroke-width="2" fill="none"/><circle cx="83" cy="58" r="2" fill="#ffcdd2"/><circle cx="100" cy="70" r="2" fill="#ffcdd2"/><circle cx="115" cy="58" r="2" fill="#ffcdd2"/></g></svg>`,
+            cookie: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g><circle cx="70" cy="38" r="9" fill="#3e2723"/><circle cx="130" cy="44" r="11" fill="#3e2723"/><circle cx="100" cy="22" r="7" fill="#3e2723"/><circle cx="52" cy="64" r="8" fill="#3e2723"/><circle cx="148" cy="60" r="10" fill="#3e2723"/><circle cx="90" cy="72" r="7" fill="#3e2723"/></g></svg>`,
+            sprinkles: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g><rect x="68" y="28" width="12" height="4" fill="#ff4081" transform="rotate(45 68 28)"/><rect x="118" y="36" width="12" height="4" fill="#00e676" transform="rotate(-30 118 36)"/><rect x="88" y="18" width="12" height="4" fill="#448aff" transform="rotate(10 88 18)"/><rect x="48" y="58" width="12" height="4" fill="#ffea00" transform="rotate(90 48 58)"/><rect x="138" y="52" width="12" height="4" fill="#ff6d00" transform="rotate(-15 138 52)"/><rect x="104" y="68" width="10" height="3" fill="#e040fb" transform="rotate(60 104 68)"/><rect x="72" y="68" width="10" height="3" fill="#00e5ff" transform="rotate(20 72 68)"/></g></svg>`,
+            chocochip: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#3e1c0a" opacity="0.95"><ellipse cx="78" cy="36" rx="5" ry="4" transform="rotate(-20 78 36)"/><ellipse cx="122" cy="42" rx="6" ry="4.5" transform="rotate(15 122 42)"/><ellipse cx="100" cy="24" rx="4.5" ry="3.5"/><ellipse cx="60" cy="62" rx="5" ry="4" transform="rotate(-10 60 62)"/><ellipse cx="140" cy="58" rx="5" ry="4" transform="rotate(25 140 58)"/><ellipse cx="95" cy="70" rx="4" ry="3"/></g></svg>`,
+            caramelsauce: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><path d="M50 50 Q65 30, 100 38 Q135 46, 150 32 Q148 52, 130 62 Q112 72, 100 65 Q88 58, 50 50Z" fill="#c97a20" opacity="0.85"/><path d="M100 38 Q100 60, 98 78" stroke="#b56a10" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/></svg>`,
+            mochi: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.9"><ellipse cx="72" cy="42" rx="12" ry="9" fill="#f8bbd0"/><ellipse cx="128" cy="36" rx="11" ry="9" fill="#b2dfdb"/><ellipse cx="100" cy="24" rx="10" ry="8" fill="#fff9c4"/><ellipse cx="55" cy="66" rx="10" ry="8" fill="#dce775"/><ellipse cx="145" cy="60" rx="11" ry="8" fill="#e1bee7"/></g></svg>`,
+            raspberrysauce: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><path d="M45 55 Q70 25, 100 45 Q130 65, 155 35 Q152 60, 135 72 Q115 84, 100 70 Q85 56, 45 55Z" fill="#c2185b" opacity="0.8"/><circle cx="78" cy="48" r="2.5" fill="#fff" opacity="0.4"/><circle cx="110" cy="52" r="2" fill="#fff" opacity="0.4"/></svg>`,
+            brownie: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.9"><rect x="62" y="30" width="18" height="14" rx="3" fill="#3e2723"/><rect x="118" y="36" width="20" height="15" rx="3" fill="#4e342e"/><rect x="88" y="18" width="16" height="12" rx="3" fill="#3e2723"/><rect x="48" y="58" width="17" height="14" rx="3" fill="#4e342e"/><rect x="138" y="54" width="15" height="12" rx="3" fill="#3e2723"/></g></svg>`,
+            coconut: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#f5f5f0" opacity="0.9"><rect x="68" y="30" width="14" height="3" rx="1.5" transform="rotate(30 68 30)"/><rect x="118" y="38" width="14" height="3" rx="1.5" transform="rotate(-20 118 38)"/><rect x="90" y="18" width="12" height="3" rx="1.5" transform="rotate(10 90 18)"/><rect x="50" y="62" width="14" height="3" rx="1.5" transform="rotate(65 50 62)"/><rect x="142" y="54" width="12" height="3" rx="1.5" transform="rotate(-45 142 54)"/><rect x="100" y="66" width="13" height="3" rx="1.5" transform="rotate(5 100 66)"/><rect x="78" y="70" width="11" height="2.5" rx="1.2" transform="rotate(-25 78 70)"/></g></svg>`,
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
-            // Update Header Points immediately
-            document.getElementById('header-points').textContent = getPoints().toLocaleString() + " pts";
+            // Init header
+            document.getElementById('header-points').textContent = getPoints().toLocaleString() + ' pts';
 
-            // --- 1. SVG Assets ---
-            const createSvgUri = (svgString) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-            const svgAssets = {
-                cup: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><filter id="s"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#5b1424" flood-opacity="0.2"/></filter><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5b1424"/><stop offset="100%" stop-color="#3d0d18"/></linearGradient></defs><path d="M40 170 L25 80 L175 80 L160 170 C155 190, 45 190, 40 170 Z" fill="url(#g)" filter="url(#s)"/><rect x="20" y="70" width="160" height="15" rx="5" fill="#d4af37"/><circle cx="100" cy="130" r="25" fill="#FFF" stroke="#d4af37"/><text x="100" y="138" fill="#5b1424" font-family="serif" font-size="20" text-anchor="middle" font-weight="bold">HD</text></svg>`,
-                flavors: {
-                    vanilla: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#FDF5E6"/></svg>`,
-                    matcha: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#9dbb61"/></svg>`,
-                    chocolate: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M25 85 C20 20, 180 20, 175 85 C190 95, 180 115, 150 110 C130 125, 70 125, 50 110 C20 115, 10 95, 25 85 Z" fill="#4e342e"/></svg>`,
-                },
-                toppings: {
-                    none: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>`,
-                    almonds: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#5D4037"><ellipse cx="80" cy="40" rx="6" ry="12" transform="rotate(30)"/><ellipse cx="120" cy="50" rx="6" ry="12" transform="rotate(-20)"/><ellipse cx="100" cy="25" rx="5" ry="10" transform="rotate(10)"/><ellipse cx="60" cy="65" rx="6" ry="11" transform="rotate(60)"/><ellipse cx="140" cy="60" rx="5" ry="11" transform="rotate(-45)"/></g></svg>`,
-                    gold: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#FFD700"><polygon points="80,20 85,25 80,30 75,25"/><rect x="120" y="40" width="8" height="8" transform="rotate(45 120 40)"/><polygon points="50,60 60,65 50,70"/><polygon points="150,50 155,60 145,55"/></g></svg>`,
-                    strawberry: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M40 50 Q 70 80, 100 50 Q 130 20, 160 50 Q 130 90, 100 120 Q 70 90, 40 50" fill="#e53935" opacity="0.9"/><path d="M60 40 C 80 60, 120 60, 140 40" stroke="#c62828" stroke-width="3" fill="none"/></svg>`,
-                    cookie: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="70" cy="40" r="10" fill="#212121"/><circle cx="130" cy="50" r="12" fill="#212121"/><circle cx="100" cy="20" r="8" fill="#212121"/><circle cx="50" cy="70" r="9" fill="#212121"/><circle cx="150" cy="70" r="11" fill="#212121"/></svg>`,
-                    sprinkles: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect x="70" y="30" width="10" height="3" fill="#ff4081" transform="rotate(45 70 30)"/><rect x="120" y="40" width="10" height="3" fill="#00e676" transform="rotate(-30 120 40)"/><rect x="90" y="20" width="10" height="3" fill="#2979ff" transform="rotate(10 90 20)"/><rect x="50" y="60" width="10" height="3" fill="#ffeb3b" transform="rotate(90 50 60)"/><rect x="140" y="60" width="10" height="3" fill="#ff9100" transform="rotate(-15 140 60)"/></svg>`
-                }
-            };
+            // Init layers
+            document.getElementById('layer-cup').src = createSvgUri(CUP_SVG);
+            document.getElementById('layer-scoop').src = createSvgUri(FLAVORS.vanilla);
+            document.getElementById('layer-topping').src = createSvgUri(TOPPINGS.none);
 
-            document.getElementById('layer-cup').src = createSvgUri(svgAssets.cup);
-            document.getElementById('layer-scoop').src = createSvgUri(svgAssets.flavors.vanilla);
-            document.getElementById('layer-topping').src = createSvgUri(svgAssets.toppings.none);
-
-            // --- UI Interaction ---
-            const handleSelection = (elements, datasetKey, selectedVal, callback) => {
-                elements.forEach(btn => {
-                    const val = btn.dataset[datasetKey];
-                    if (val === selectedVal) {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
-                if(callback) callback(selectedVal);
-            };
-
+            // Flavor buttons
             const flavorBtns = document.querySelectorAll('.flavor-btn');
             const scoopImg = document.getElementById('layer-scoop');
+
             flavorBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    handleSelection(flavorBtns, 'flavor', btn.dataset.flavor, (val) => {
-                        scoopImg.style.opacity = '0'; 
-                        setTimeout(() => {
-                            scoopImg.src = createSvgUri(svgAssets.flavors[val]);
-                            scoopImg.style.opacity = '1';
-                        }, 200);
-                    });
+                    flavorBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    scoopImg.style.opacity = '0';
+                    scoopImg.style.transform = 'scale(0.92)';
+                    setTimeout(() => {
+                        scoopImg.src = createSvgUri(FLAVORS[btn.dataset.flavor]);
+                        scoopImg.style.opacity = '1';
+                        scoopImg.style.transform = 'scale(1)';
+                    }, 200);
                 });
             });
 
+            // Topping buttons
             const toppingBtns = document.querySelectorAll('.topping-btn');
             const toppingImg = document.getElementById('layer-topping');
+
             toppingBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    handleSelection(toppingBtns, 'topping', btn.dataset.topping, (val) => {
-                        toppingImg.style.opacity = '0';
-                        toppingImg.style.transform = 'scale(0.9)';
-                        setTimeout(() => {
-                            toppingImg.src = createSvgUri(svgAssets.toppings[val]);
-                            if (val !== 'none') {
-                                toppingImg.style.opacity = '1';
-                                toppingImg.style.transform = 'scale(1)';
-                            }
-                        }, 200);
-                    });
+                    toppingBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    toppingImg.style.opacity = '0';
+                    toppingImg.style.transform = 'scale(0.88)';
+                    setTimeout(() => {
+                        toppingImg.src = createSvgUri(TOPPINGS[btn.dataset.topping]);
+                        toppingImg.style.opacity = '1';
+                        toppingImg.style.transform = 'scale(1)';
+                    }, 200);
                 });
             });
 
-            document.getElementById('icecream-name').addEventListener('input', (e) => {
-                const val = e.target.value.trim();
-                document.getElementById('dynamic-heading').textContent = val || "The Classic";
+            // Name input
+            document.getElementById('icecream-name').addEventListener('input', e => {
+                document.getElementById('dynamic-heading').textContent = e.target.value.trim() || 'The Classic';
             });
 
-            // --- VIRAL MODAL LOGIC ---
-            const viralModal = document.getElementById('viral-modal');
-            const toggleViral = (show) => {
-                const content = viralModal.querySelector('div[id="viral-content"]');
-                if(show) {
-                    viralModal.classList.remove('hidden');
-                    void viralModal.offsetWidth;
-                    viralModal.classList.remove('opacity-0');
-                    content.classList.remove('scale-95');
-                    content.classList.add('scale-100');
-                } else {
-                    viralModal.classList.add('opacity-0');
-                    content.classList.remove('scale-100');
-                    content.classList.add('scale-95');
-                    setTimeout(() => viralModal.classList.add('hidden'), 300);
-                }
-            };
-
-            document.getElementById('start-viral-btn').addEventListener('click', () => {
+            // Modal logic
+            const modal = document.getElementById('viral-modal');
+            const openModal = () => {
+                modal.classList.add('open');
                 currentLikes = 0;
-                updateViralUI();
-                document.getElementById('step-likes').classList.remove('hidden');
-                document.getElementById('step-qr').classList.add('hidden');
-                toggleViral(true);
-            });
-            document.getElementById('close-viral').addEventListener('click', () => toggleViral(false));
+                updateProgress();
+                document.getElementById('step-likes').style.display = 'block';
+                document.getElementById('step-qr').style.display = 'none';
+            };
+            const closeModal = () => modal.classList.remove('open');
+
+            document.getElementById('start-viral-btn').addEventListener('click', openModal);
+            document.getElementById('close-viral').addEventListener('click', closeModal);
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
             let currentLikes = 0;
-            const TARGET_LIKES = 20;
-            const likeProgress = document.getElementById('like-progress');
-            const likeCounterText = document.getElementById('like-counter-text');
-            const notiBadge = document.getElementById('noti-badge');
+            const TARGET = 20;
 
-            const updateViralUI = () => {
-                likeCounterText.textContent = `${currentLikes} / ${TARGET_LIKES}`;
-                const pct = (currentLikes / TARGET_LIKES) * 100;
-                likeProgress.style.width = `${pct}%`;
+            const updateProgress = () => {
+                document.getElementById('like-counter-text').textContent = `${currentLikes} / ${TARGET}`;
+                document.getElementById('like-progress').style.width = `${(currentLikes / TARGET) * 100}%`;
             };
 
             document.getElementById('simulate-like-btn').addEventListener('click', function() {
-                if (currentLikes < TARGET_LIKES) {
-                    currentLikes++;
-                    updateViralUI();
-                    this.classList.add('scale-95');
-                    setTimeout(() => this.classList.remove('scale-95'), 100);
+                if (currentLikes >= TARGET) return;
+                currentLikes++;
+                updateProgress();
+                // Pop animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => this.style.transform = '', 120);
 
-                    if (currentLikes >= TARGET_LIKES) {
-                        setTimeout(() => {
-                            document.getElementById('step-likes').classList.add('hidden');
-                            document.getElementById('step-qr').classList.remove('hidden');
-                        }, 500);
-                    }
+                if (currentLikes >= TARGET) {
+                    setTimeout(() => {
+                        document.getElementById('step-likes').style.display = 'none';
+                        document.getElementById('step-qr').style.display = 'block';
+                    }, 400);
                 }
             });
 
             document.getElementById('simulate-scan-btn').addEventListener('click', function() {
-                this.textContent = "Scanning...";
-                setTimeout(() => {
-                    this.textContent = "Success! +50 Points";
-                    this.classList.remove('bg-hd-gold', 'text-hd-burgundy');
-                    this.classList.add('bg-green-600', 'text-white');
+                this.textContent = '⏳ Processing…';
+                this.style.opacity = '0.7';
 
-                    // SAVE POINTS TO LOCALSTORAGE
-                    let pts = getPoints();
-                    pts += 50;
+                setTimeout(() => {
+                    this.textContent = '✓ +50 Points Awarded!';
+                    this.style.background = '#2ecc71';
+                    this.style.opacity = '1';
+
+                    let pts = getPoints() + 50;
                     setPoints(pts);
-                    
-                    document.getElementById('header-points').textContent = pts.toLocaleString() + " pts";
-                    notiBadge.classList.remove('hidden');
+                    document.getElementById('header-points').textContent = pts.toLocaleString() + ' pts';
+                    document.getElementById('noti-badge').style.display = 'block';
 
                     setTimeout(() => {
-                        toggleViral(false);
-                        // Reset
-                        this.textContent = "[Shop Staff] Scan QR Code";
-                        this.classList.add('bg-hd-gold', 'text-hd-burgundy');
-                        this.classList.remove('bg-green-600', 'text-white');
-                        
-                        // Suggest going to member page
-                        alert("Points added! Check your Member Hub.");
-                        window.location.href = "member.html";
-                    }, 1500);
-                }, 1000);
+                        closeModal();
+                        this.textContent = '⚡ Staff: Scan to Award Points';
+                        this.style.background = '';
+                        alert('🎉 Points added! Redirecting to your Member Hub…');
+                        window.location.href = 'member.html';
+                    }, 1400);
+                }, 900);
             });
         });
     </script>
