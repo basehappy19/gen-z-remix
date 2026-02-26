@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     this.textContent = "⚡ Staff: Scan to Award Points";
                     this.style.background = "";
                     alert("🎉 Points added! Redirecting to your Member Hub…");
-                    window.location.href = "member.html";
+                    window.location.href = "/member";
                 }, 1400);
             }, 900);
         });
