@@ -1,440 +1,758 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Remix Your Slice | Häagen-Dazs</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --burgundy: #4a0e1f;
-            --burgundy-mid: #6b1829;
-            --burgundy-light: #8b2234;
-            --gold: #c9a84c;
-            --gold-light: #e8c96a;
-            --cream: #fdf8f0;
-            --cream-dark: #f5ede0;
-            --text-muted: #9c7a5e;
-            --white: #ffffff;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--burgundy); min-height: 100vh; overflow-x: hidden; }
-        body::before {
-            content: '';
-            position: fixed; inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-            pointer-events: none; z-index: 0;
-        }
-        header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(253,248,240,0.85); backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(74,14,31,0.08);
-            padding: 0 2rem; height: 64px;
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.12em; color: var(--burgundy); text-transform: uppercase; }
-        .logo span { color: var(--gold); }
-        .member-pill {
-            display: flex; align-items: center; gap: 12px;
-            background: white; border: 1px solid rgba(74,14,31,0.1);
-            border-radius: 100px; padding: 6px 16px 6px 6px;
-            cursor: pointer; transition: all 0.2s; text-decoration: none;
-        }
-        .member-pill:hover { border-color: var(--burgundy); box-shadow: 0 4px 16px rgba(74,14,31,0.12); transform: translateY(-1px); }
-        .member-avatar {
-            width: 32px; height: 32px; background: var(--burgundy); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; color: var(--gold); font-weight: 600; position: relative;
-        }
-        .member-info { text-align: right; }
-        .member-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); display: block; }
-        .member-pts { font-size: 0.8rem; font-weight: 600; color: var(--burgundy); }
-        .noti-dot {
-            display: none; width: 10px; height: 10px; background: var(--gold);
-            border-radius: 50%; border: 2px solid white; position: absolute; top: -1px; right: -1px;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.3);opacity:0.7} }
-
-        main { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 1280px; margin: 0 auto; min-height: calc(100vh - 64px); }
-
-        .stage {
-            position: sticky; top: 64px; height: calc(100vh - 64px);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 3rem; background: linear-gradient(145deg,#fdf8f0,#f7ede2);
-            border-right: 1px solid rgba(74,14,31,0.06); overflow: hidden;
-        }
-        .stage-glow { position: absolute; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle,rgba(201,168,76,0.15) 0%,transparent 70%); pointer-events: none; }
-        .ice-cream-container {
-            position: relative; width: 300px; height: 300px;
-            display: flex; align-items: center; justify-content: center;
-            animation: float 5s ease-in-out infinite;
-        }
-        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
-        .ice-cream-container img { position: absolute; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.25s ease, transform 0.25s ease; }
-        .layer-cup { z-index: 10; filter: drop-shadow(0 30px 30px rgba(74,14,31,0.25)); }
-        .layer-scoop { z-index: 20; }
-        .layer-topping { z-index: 30; }
-        .creation-title { margin-top: 2rem; text-align: center; z-index: 10; }
-        .creation-eyebrow { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
-        .creation-name { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 600; color: var(--burgundy); line-height: 1; min-height: 1.2em; transition: all 0.3s ease; }
-        .corner-deco { position: absolute; width: 60px; height: 60px; opacity: 0.12; }
-        .corner-tl { top: 24px; left: 24px; border-top: 2px solid var(--burgundy); border-left: 2px solid var(--burgundy); }
-        .corner-br { bottom: 24px; right: 24px; border-bottom: 2px solid var(--burgundy); border-right: 2px solid var(--burgundy); }
-
-        .controls { padding: 2.5rem; overflow-y: auto; background: white; }
-
-        .section-heading { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; margin-bottom: 14px; }
-        .section-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
-        .divider-line { flex: 1; height: 1px; background: rgba(74,14,31,0.07); }
-        .divider-gem { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
-
-        .name-section { margin-bottom: 2rem; }
-        .name-input {
-            width: 100%; background: none; border: none;
-            border-bottom: 1.5px solid rgba(74,14,31,0.15);
-            font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 400;
-            color: var(--burgundy); padding: 8px 0; outline: none; transition: border-color 0.2s;
-        }
-        .name-input::placeholder { color: rgba(74,14,31,0.2); }
-        .name-input:focus { border-color: var(--gold); }
-
-        /* ── VESSEL SELECTOR ── */
-        .cup-section { margin-bottom: 2rem; }
-        .cup-grid { display: flex; gap: 8px; }
-        .cup-btn {
-            flex: 1; border: 1.5px solid rgba(74,14,31,0.1); border-radius: 12px;
-            padding: 10px 4px 8px;
-            display: flex; flex-direction: column; align-items: center; gap: 6px;
-            cursor: pointer; background: white; transition: all 0.2s;
-        }
-        .cup-btn:hover { border-color: var(--burgundy-mid); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,14,31,0.08); }
-        .cup-btn.active { border-color: var(--burgundy); background: var(--burgundy); }
-        .cup-btn.active .cup-label { color: white; }
-        /* invert icon strokes when active */
-        .cup-btn.active .cup-icon { filter: brightness(0) invert(0.85) sepia(1) saturate(2) hue-rotate(5deg); }
-        .cup-icon { width: 28px; height: 34px; }
-        .cup-label { font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--burgundy); font-weight: 500; transition: color 0.2s; }
-
-        /* Flavor */
-        .flavor-section { margin-bottom: 2rem; }
-        .flavor-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
-        .flavor-btn {
-            border: 1.5px solid rgba(74,14,31,0.1); border-radius: 12px; padding: 14px 8px 10px;
-            display: flex; flex-direction: column; align-items: center; gap: 8px;
-            cursor: pointer; background: white; transition: all 0.2s;
-        }
-        .flavor-btn:hover { border-color: var(--burgundy-mid); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,14,31,0.1); }
-        .flavor-btn.active { border-color: var(--burgundy); background: var(--burgundy); }
-        .flavor-btn.active .flavor-name { color: white; }
-        .flavor-btn.active .flavor-dot { box-shadow: 0 0 0 3px rgba(255,255,255,0.4); }
-        .flavor-dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.15); transition: all 0.2s; }
-        .flavor-name { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--burgundy); font-weight: 500; transition: color 0.2s; text-align: center; }
-
-        /* Topping */
-        .topping-section { margin-bottom: 2rem; }
-        .topping-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
-        .topping-btn {
-            border: 1.5px solid rgba(74,14,31,0.1); border-radius: 12px; padding: 12px 8px;
-            display: flex; flex-direction: column; align-items: center; gap: 6px;
-            cursor: pointer; background: white; transition: all 0.2s;
-        }
-        .topping-btn:hover { border-color: var(--burgundy-mid); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,14,31,0.1); }
-        .topping-btn.active { border-color: var(--gold); background: linear-gradient(135deg,#fdf5e0,#fff9ed); }
-        .topping-emoji { font-size: 1.4rem; }
-        .topping-name { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--burgundy); font-weight: 500; text-align: center; }
-
-        /* CTA */
-        .cta-section { border-top: 1px solid rgba(74,14,31,0.07); padding-top: 2rem; }
-        .share-btn {
-            width: 100%; background: var(--burgundy); color: white; border: none; border-radius: 14px;
-            padding: 18px 24px; font-family: 'DM Sans',sans-serif; font-size: 0.75rem; font-weight: 500;
-            letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; transition: all 0.25s;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-            position: relative; overflow: hidden;
-        }
-        .share-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent 40%,rgba(201,168,76,0.2)); opacity:0; transition:opacity 0.3s; }
-        .share-btn:hover { background: var(--burgundy-light); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(74,14,31,0.3); }
-        .share-btn:hover::before { opacity: 1; }
-        .share-btn:active { transform: translateY(0); }
-        .share-icon { width: 18px; height: 18px; fill: var(--gold); }
-        .cta-note { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 12px; }
-        .cta-note strong { color: var(--gold); }
-
-        /* Modal */
-        .modal-overlay {
-            position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
-            background: rgba(30,5,12,0.6); backdrop-filter: blur(8px);
-            opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 1rem;
-        }
-        .modal-overlay.open { opacity: 1; pointer-events: all; }
-        .modal-box {
-            background: white; border-radius: 24px; width: 100%; max-width: 440px; overflow: hidden;
-            transform: scale(0.9) translateY(20px); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
-            box-shadow: 0 40px 80px rgba(30,5,12,0.4);
-        }
-        .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
-        .modal-likes { padding: 2.5rem; }
-        .modal-header { text-align: center; margin-bottom: 1.5rem; }
-        .modal-heart-wrap { width:72px;height:72px;background:#fff5f7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;border:1.5px solid rgba(74,14,31,0.08); }
-        .modal-heart { font-size:2rem;animation:heartbeat 1.5s ease-in-out infinite; }
-        @keyframes heartbeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
-        .modal-title { font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--burgundy);margin-bottom:6px; }
-        .modal-subtitle { font-size:0.85rem;color:var(--text-muted); }
-        .modal-subtitle strong { color:var(--gold);font-weight:600; }
-        .progress-wrap { margin:1.5rem 0; }
-        .progress-labels { display:flex;justify-content:space-between;margin-bottom:8px; }
-        .progress-label { font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted); }
-        .progress-count { font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--burgundy);font-weight:700; }
-        .progress-track { width:100%;height:8px;background:#f0e8dd;border-radius:100px;overflow:hidden; }
-        .progress-fill { height:100%;background:linear-gradient(90deg,var(--burgundy),var(--gold));border-radius:100px;transition:width 0.4s cubic-bezier(0.4,0,0.2,1);width:0%; }
-        .like-btn {
-            width:100%;border:1.5px solid rgba(74,14,31,0.15);background:white;border-radius:14px;padding:16px;
-            display:flex;align-items:center;justify-content:center;gap:10px;
-            font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;color:var(--burgundy);
-            letter-spacing:0.05em;cursor:pointer;transition:all 0.15s;
-        }
-        .like-btn:hover { background:#fff5f7;border-color:var(--burgundy);box-shadow:0 4px 16px rgba(74,14,31,0.1); }
-        .like-btn:active { transform:scale(0.97); }
-        .modal-qr { background:linear-gradient(160deg,var(--burgundy) 0%,#2d0712 100%);padding:2.5rem;text-align:center;display:none; }
-        .modal-qr-title { font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:white;margin-bottom:4px; }
-        .modal-qr-sub { font-size:0.78rem;color:rgba(255,255,255,0.55);margin-bottom:1.5rem; }
-        .qr-frame { background:white;padding:16px;border-radius:16px;width:180px;height:180px;margin:0 auto 1.5rem;box-shadow:0 20px 40px rgba(0,0,0,0.3); }
-        .scan-btn { width:100%;background:var(--gold);color:var(--burgundy);border:none;border-radius:14px;padding:16px;font-family:'DM Sans',sans-serif;font-size:0.75rem;letter-spacing:0.15em;font-weight:700;text-transform:uppercase;cursor:pointer;transition:all 0.2s; }
-        .scan-btn:hover { background:var(--gold-light);transform:translateY(-1px); }
-        .modal-close { position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(74,14,31,0.06);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:all 0.2s; }
-        .modal-close:hover { background:rgba(74,14,31,0.12);color:var(--burgundy); }
-
-        @media(max-width:900px) {
-            main { grid-template-columns:1fr; }
-            .stage { position:static;height:auto;padding:2.5rem 2rem 1rem; }
-            .controls { padding:2rem 1.5rem 3rem; }
-            .ice-cream-container { width:220px;height:220px; }
-            .creation-name { font-size:2.4rem; }
-        }
-        @media(max-width:500px) { .cup-grid { gap:5px; } .flavor-grid { gap:6px; } }
-    </style>
-</head>
-<body>
-<header>
-    <div class="logo">Häagen<span>‑</span>Dazs</div>
-    <a href="member.html" class="member-pill">
-        <div class="member-info">
-            <span class="member-label">My Account</span>
-            <span id="header-points" class="member-pts">Loading…</span>
-        </div>
-        <div class="member-avatar">M<div class="noti-dot" id="noti-badge"></div></div>
-    </a>
-</header>
-
-<main>
-    <!-- STAGE -->
-    <section class="stage">
-        <div class="corner-deco corner-tl"></div>
-        <div class="corner-deco corner-br"></div>
-        <div class="stage-glow"></div>
-        <div class="ice-cream-container">
-            <img class="layer-cup" id="layer-cup" src="" alt="Cup">
-            <img class="layer-scoop" id="layer-scoop" src="" alt="Scoop">
-            <img class="layer-topping" id="layer-topping" src="" alt="Topping">
-        </div>
-        <div class="creation-title">
-            <p class="creation-eyebrow">✦ My Masterpiece ✦</p>
-            <h1 class="creation-name" id="dynamic-heading">The Classic</h1>
-        </div>
-    </section>
-
-    <!-- CONTROLS -->
-    <section class="controls">
-
-        <!-- Name -->
-        <div class="name-section">
-            <p class="section-heading">✦ Name Your Creation</p>
-            <input class="name-input" id="icecream-name" type="text" placeholder="Give it a name…" maxlength="22">
-        </div>
-
-        <!-- Vessel -->
-        <div class="cup-section">
-            <div class="section-divider">
-                <div class="divider-line"></div>
-                <p class="section-heading" style="margin:0">Vessel</p>
-                <div class="divider-gem"></div>
-                <div class="divider-line"></div>
-            </div>
-            <div class="cup-grid">
-
-                <!-- Cup -->
-                <button class="cup-btn active" data-cup="cup">
-                    <svg class="cup-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 9L2 29C1.5 34 26.5 34 26 29L24 9Z" stroke="#4a0e1f" stroke-width="1.6" fill="rgba(74,14,31,0.07)"/>
-                        <rect x="1.5" y="6.5" width="25" height="4" rx="2" fill="#c9a84c" stroke="#a07830" stroke-width="0.5"/>
-                    </svg>
-                    <span class="cup-label">Cup</span>
-                </button>
-
-                <!-- Cone -->
-                <button class="cup-btn" data-cup="cone">
-                    <svg class="cup-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 9L14 35L24 9Z" stroke="#4a0e1f" stroke-width="1.6" fill="rgba(74,14,31,0.07)"/>
-                        <line x1="6.5" y1="15" x2="21.5" y2="15" stroke="#c9a84c" stroke-width="1" opacity="0.7"/>
-                        <line x1="8.5" y1="21" x2="19.5" y2="21" stroke="#c9a84c" stroke-width="1" opacity="0.7"/>
-                        <line x1="11" y1="27" x2="17" y2="27" stroke="#c9a84c" stroke-width="1" opacity="0.7"/>
-                        <rect x="1.5" y="6" width="25" height="5" rx="2.5" fill="rgba(74,14,31,0.07)" stroke="#4a0e1f" stroke-width="1.3"/>
-                    </svg>
-                    <span class="cup-label">Cone</span>
-                </button>
-
-                <!-- Waffle -->
-                <button class="cup-btn" data-cup="waffle">
-                    <svg class="cup-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 9L14 35L24 9Z" stroke="#4a0e1f" stroke-width="1.6" fill="rgba(74,14,31,0.07)"/>
-                        <line x1="6" y1="14" x2="22" y2="14" stroke="#c9a84c" stroke-width="0.9" opacity="0.75"/>
-                        <line x1="8" y1="19" x2="20" y2="19" stroke="#c9a84c" stroke-width="0.9" opacity="0.75"/>
-                        <line x1="10" y1="24" x2="18" y2="24" stroke="#c9a84c" stroke-width="0.9" opacity="0.75"/>
-                        <line x1="11" y1="9" x2="6.5" y2="27" stroke="#c9a84c" stroke-width="0.9" opacity="0.55"/>
-                        <line x1="15" y1="9" x2="11.5" y2="30" stroke="#c9a84c" stroke-width="0.9" opacity="0.55"/>
-                        <line x1="19" y1="9" x2="16.5" y2="28" stroke="#c9a84c" stroke-width="0.9" opacity="0.55"/>
-                        <rect x="1.5" y="6" width="25" height="5" rx="2.5" fill="rgba(74,14,31,0.07)" stroke="#4a0e1f" stroke-width="1.3"/>
-                    </svg>
-                    <span class="cup-label">Waffle</span>
-                </button>
-
-                <!-- Bowl -->
-                <button class="cup-btn" data-cup="bowl">
-                    <svg class="cup-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2 13Q2 31 14 32Q26 31 26 13Z" stroke="#4a0e1f" stroke-width="1.6" fill="rgba(74,14,31,0.07)"/>
-                        <ellipse cx="14" cy="13" rx="12" ry="3.5" fill="rgba(74,14,31,0.07)" stroke="#4a0e1f" stroke-width="1.3"/>
-                        <ellipse cx="14" cy="30" rx="6" ry="2" fill="rgba(74,14,31,0.07)" stroke="#4a0e1f" stroke-width="0.8"/>
-                    </svg>
-                    <span class="cup-label">Bowl</span>
-                </button>
-
-                <!-- Pint -->
-                <button class="cup-btn" data-cup="pint">
-                    <svg class="cup-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 11L6 31C6 33 22 33 22 31L23 11Z" stroke="#4a0e1f" stroke-width="1.6" fill="rgba(74,14,31,0.07)"/>
-                        <rect x="4" y="7.5" width="20" height="5" rx="2" stroke="#4a0e1f" stroke-width="1.3" fill="rgba(74,14,31,0.07)"/>
-                        <rect x="4.5" y="4.5" width="19" height="3.5" rx="1.5" fill="#c9a84c" stroke="#a07830" stroke-width="0.5"/>
-                        <line x1="6" y1="19" x2="22" y2="19" stroke="#c9a84c" stroke-width="0.9" opacity="0.5"/>
-                        <line x1="6" y1="24" x2="22" y2="24" stroke="#c9a84c" stroke-width="0.9" opacity="0.5"/>
-                    </svg>
-                    <span class="cup-label">Pint</span>
-                </button>
-
-            </div>
-        </div>
-
-        <!-- Flavor -->
-        <div class="flavor-section">
-            <div class="section-divider">
-                <div class="divider-line"></div>
-                <p class="section-heading" style="margin:0">Base Flavor</p>
-                <div class="divider-gem"></div>
-                <div class="divider-line"></div>
-            </div>
-            <div class="flavor-grid">
-                <button class="flavor-btn active" data-flavor="vanilla"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#fef9e7,#f3d89e)"></div><span class="flavor-name">Vanilla</span></button>
-                <button class="flavor-btn" data-flavor="matcha"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#d4edaa,#7aad3a)"></div><span class="flavor-name">Matcha</span></button>
-                <button class="flavor-btn" data-flavor="chocolate"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#8b5e3c,#3e1c0a)"></div><span class="flavor-name">Choco</span></button>
-                <button class="flavor-btn" data-flavor="strawberry"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#ff8fa3,#d1284e)"></div><span class="flavor-name">Straw.</span></button>
-                <button class="flavor-btn" data-flavor="blueberry"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#9b7fe8,#3a1c7a)"></div><span class="flavor-name">Blueb.</span></button>
-                <button class="flavor-btn" data-flavor="mango"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#ffd76e,#f8a500)"></div><span class="flavor-name">Mango</span></button>
-                <button class="flavor-btn" data-flavor="pistachio"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#c8dba0,#5a8a3c)"></div><span class="flavor-name">Pistac.</span></button>
-                <button class="flavor-btn" data-flavor="caramel"><div class="flavor-dot" style="background:radial-gradient(circle at 35% 35%,#f5d088,#b57a20)"></div><span class="flavor-name">Caramel</span></button>
-            </div>
-        </div>
-
-        <!-- Topping -->
-        <div class="topping-section">
-            <div class="section-divider">
-                <div class="divider-line"></div>
-                <p class="section-heading" style="margin:0">Premium Toppings</p>
-                <div class="divider-gem"></div>
-                <div class="divider-line"></div>
-            </div>
-            <div class="topping-grid">
-                <button class="topping-btn active" data-topping="none"><span class="topping-emoji">✨</span><span class="topping-name">Plain</span></button>
-                <button class="topping-btn" data-topping="almonds"><span class="topping-emoji">🪨</span><span class="topping-name">Almonds</span></button>
-                <button class="topping-btn" data-topping="gold"><span class="topping-emoji">🌟</span><span class="topping-name">Gold Flakes</span></button>
-                <button class="topping-btn" data-topping="strawberry"><span class="topping-emoji">🍓</span><span class="topping-name">Strawberry</span></button>
-                <button class="topping-btn" data-topping="cookie"><span class="topping-emoji">🍪</span><span class="topping-name">Cookie Crumble</span></button>
-                <button class="topping-btn" data-topping="sprinkles"><span class="topping-emoji">🎊</span><span class="topping-name">Rainbow</span></button>
-                <button class="topping-btn" data-topping="chocochip"><span class="topping-emoji">🍫</span><span class="topping-name">Choco Chips</span></button>
-                <button class="topping-btn" data-topping="caramelsauce"><span class="topping-emoji">🍯</span><span class="topping-name">Caramel Drizzle</span></button>
-                <button class="topping-btn" data-topping="mochi"><span class="topping-emoji">🧁</span><span class="topping-name">Mochi Bites</span></button>
-                <button class="topping-btn" data-topping="raspberrysauce"><span class="topping-emoji">🫐</span><span class="topping-name">Berry Coulis</span></button>
-                <button class="topping-btn" data-topping="brownie"><span class="topping-emoji">🟫</span><span class="topping-name">Brownie Chunk</span></button>
-                <button class="topping-btn" data-topping="coconut"><span class="topping-emoji">🥥</span><span class="topping-name">Coconut Flakes</span></button>
-            </div>
-        </div>
-
-        <!-- CTA -->
-        <div class="cta-section">
-            <button class="share-btn" id="start-viral-btn">
-                <svg class="share-icon" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-                Share &amp; Collect Likes
-            </button>
-            <p class="cta-note">Collect <strong>20 Likes</strong> → Unlock 50 Points Reward</p>
-        </div>
-
-    </section>
-</main>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="viral-modal">
-    <div class="modal-box" style="position:relative;">
-        <button class="modal-close" id="close-viral">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l12 12M13 1L1 13"/></svg>
-        </button>
-        <div class="modal-likes" id="step-likes">
-            <div class="modal-header">
-                <div class="modal-heart-wrap"><span class="modal-heart">♥</span></div>
-                <h3 class="modal-title">Viral Challenge</h3>
-                <p class="modal-subtitle">Collect <strong>20 Likes</strong> to unlock your reward QR Code</p>
-            </div>
-            <div class="progress-wrap">
-                <div class="progress-labels">
-                    <span class="progress-label">Progress</span>
-                    <span class="progress-count" id="like-counter-text">0 / 20</span>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Remix Your Slice | Häagen-Dazs</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="./main.css" />
+    </head>
+    <body>
+        <header>
+            <div class="logo">Häagen<span>‑</span>Dazs</div>
+            <a href="member.html" class="member-pill">
+                <div class="member-info">
+                    <span class="member-label">My Account</span>
+                    <span id="header-points" class="member-pts">Loading…</span>
                 </div>
-                <div class="progress-track"><div class="progress-fill" id="like-progress"></div></div>
-            </div>
-            <button class="like-btn" id="simulate-like-btn"><span>👍</span> Simulate +1 Like</button>
-        </div>
-        <div class="modal-qr" id="step-qr">
-            <h3 class="modal-qr-title">Reward Unlocked!</h3>
-            <p class="modal-qr-sub">Show this QR Code to staff to claim your points</p>
-            <div class="qr-frame">
-                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
-                    <rect width="100" height="100" fill="white"/>
-                    <rect x="10" y="10" width="22" height="22" fill="none" stroke="#4a0e1f" stroke-width="3"/>
-                    <rect x="15" y="15" width="12" height="12" fill="#4a0e1f"/>
-                    <rect x="68" y="10" width="22" height="22" fill="none" stroke="#4a0e1f" stroke-width="3"/>
-                    <rect x="73" y="15" width="12" height="12" fill="#4a0e1f"/>
-                    <rect x="10" y="68" width="22" height="22" fill="none" stroke="#4a0e1f" stroke-width="3"/>
-                    <rect x="15" y="73" width="12" height="12" fill="#4a0e1f"/>
-                    <rect x="38" y="10" width="5" height="5" fill="#4a0e1f"/><rect x="46" y="10" width="5" height="5" fill="#4a0e1f"/><rect x="54" y="10" width="5" height="5" fill="#4a0e1f"/>
-                    <rect x="38" y="38" width="5" height="5" fill="#4a0e1f"/><rect x="46" y="46" width="5" height="5" fill="#4a0e1f"/><rect x="54" y="38" width="5" height="5" fill="#4a0e1f"/>
-                    <rect x="38" y="54" width="5" height="5" fill="#4a0e1f"/><rect x="54" y="54" width="5" height="5" fill="#4a0e1f"/>
-                    <rect x="38" y="76" width="5" height="5" fill="#4a0e1f"/><rect x="54" y="76" width="5" height="5" fill="#4a0e1f"/><rect x="76" y="76" width="5" height="5" fill="#4a0e1f"/>
-                    <rect x="42" y="42" width="16" height="16" rx="2" fill="#4a0e1f"/>
-                    <text x="50" y="53" fill="#c9a84c" font-family="serif" font-size="9" text-anchor="middle" font-weight="bold">HD</text>
-                </svg>
-            </div>
-            <button class="scan-btn" id="simulate-scan-btn">⚡ Staff: Scan to Award Points</button>
-        </div>
-    </div>
-</div>
+                <div class="member-avatar">
+                    M
+                    <div class="noti-dot" id="noti-badge"></div>
+                </div>
+            </a>
+        </header>
 
-<script>
-    const getPoints = () => parseInt(localStorage.getItem('hd_points') || '850');
-    const setPoints = (pts) => localStorage.setItem('hd_points', pts);
-    const esc = (s) => encodeURIComponent(s);
-    const uri = (svg) => 'data:image/svg+xml;charset=utf-8,' + esc(svg);
+        <main>
+            <!-- STAGE -->
+            <section class="stage">
+                <div class="corner-deco corner-tl"></div>
+                <div class="corner-deco corner-br"></div>
+                <div class="stage-glow"></div>
+                <div class="ice-cream-container">
+                    <img class="layer-cup" id="layer-cup" src="" alt="Cup" />
+                    <img
+                        class="layer-scoop"
+                        id="layer-scoop"
+                        src=""
+                        alt="Scoop"
+                    />
+                    <img
+                        class="layer-topping"
+                        id="layer-topping"
+                        src=""
+                        alt="Topping"
+                    />
+                </div>
+                <div class="creation-title">
+                    <p class="creation-eyebrow">✦ My Masterpiece ✦</p>
+                    <h1 class="creation-name" id="dynamic-heading">
+                        The Classic
+                    </h1>
+                </div>
+            </section>
 
-    // ── CUPS ──────────────────────────────────────────────────────────────
-    const CUPS = {
-        cup: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- CONTROLS -->
+            <section class="controls">
+                <!-- Name -->
+                <div class="name-section">
+                    <p class="section-heading">✦ Name Your Creation</p>
+                    <input
+                        class="name-input"
+                        id="icecream-name"
+                        type="text"
+                        placeholder="Give it a name…"
+                        maxlength="22"
+                    />
+                </div>
+
+                <!-- Vessel -->
+                <div class="cup-section">
+                    <div class="section-divider">
+                        <div class="divider-line"></div>
+                        <p class="section-heading" style="margin: 0">Vessel</p>
+                        <div class="divider-gem"></div>
+                        <div class="divider-line"></div>
+                    </div>
+                    <div class="cup-grid">
+                        <!-- Cup -->
+                        <button class="cup-btn active" data-cup="cup">
+                            <svg
+                                class="cup-icon"
+                                viewBox="0 0 28 36"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M4 9L2 29C1.5 34 26.5 34 26 29L24 9Z"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.6"
+                                    fill="rgba(74,14,31,0.07)"
+                                />
+                                <rect
+                                    x="1.5"
+                                    y="6.5"
+                                    width="25"
+                                    height="4"
+                                    rx="2"
+                                    fill="#c9a84c"
+                                    stroke="#a07830"
+                                    stroke-width="0.5"
+                                />
+                            </svg>
+                            <span class="cup-label">Cup</span>
+                        </button>
+
+                        <!-- Cone -->
+                        <button class="cup-btn" data-cup="cone">
+                            <svg
+                                class="cup-icon"
+                                viewBox="0 0 28 36"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M4 9L14 35L24 9Z"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.6"
+                                    fill="rgba(74,14,31,0.07)"
+                                />
+                                <line
+                                    x1="6.5"
+                                    y1="15"
+                                    x2="21.5"
+                                    y2="15"
+                                    stroke="#c9a84c"
+                                    stroke-width="1"
+                                    opacity="0.7"
+                                />
+                                <line
+                                    x1="8.5"
+                                    y1="21"
+                                    x2="19.5"
+                                    y2="21"
+                                    stroke="#c9a84c"
+                                    stroke-width="1"
+                                    opacity="0.7"
+                                />
+                                <line
+                                    x1="11"
+                                    y1="27"
+                                    x2="17"
+                                    y2="27"
+                                    stroke="#c9a84c"
+                                    stroke-width="1"
+                                    opacity="0.7"
+                                />
+                                <rect
+                                    x="1.5"
+                                    y="6"
+                                    width="25"
+                                    height="5"
+                                    rx="2.5"
+                                    fill="rgba(74,14,31,0.07)"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.3"
+                                />
+                            </svg>
+                            <span class="cup-label">Cone</span>
+                        </button>
+
+                        <!-- Waffle -->
+                        <button class="cup-btn" data-cup="waffle">
+                            <svg
+                                class="cup-icon"
+                                viewBox="0 0 28 36"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M4 9L14 35L24 9Z"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.6"
+                                    fill="rgba(74,14,31,0.07)"
+                                />
+                                <line
+                                    x1="6"
+                                    y1="14"
+                                    x2="22"
+                                    y2="14"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.75"
+                                />
+                                <line
+                                    x1="8"
+                                    y1="19"
+                                    x2="20"
+                                    y2="19"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.75"
+                                />
+                                <line
+                                    x1="10"
+                                    y1="24"
+                                    x2="18"
+                                    y2="24"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.75"
+                                />
+                                <line
+                                    x1="11"
+                                    y1="9"
+                                    x2="6.5"
+                                    y2="27"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.55"
+                                />
+                                <line
+                                    x1="15"
+                                    y1="9"
+                                    x2="11.5"
+                                    y2="30"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.55"
+                                />
+                                <line
+                                    x1="19"
+                                    y1="9"
+                                    x2="16.5"
+                                    y2="28"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.55"
+                                />
+                                <rect
+                                    x="1.5"
+                                    y="6"
+                                    width="25"
+                                    height="5"
+                                    rx="2.5"
+                                    fill="rgba(74,14,31,0.07)"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.3"
+                                />
+                            </svg>
+                            <span class="cup-label">Waffle</span>
+                        </button>
+
+                        <!-- Bowl -->
+                        <button class="cup-btn" data-cup="bowl">
+                            <svg
+                                class="cup-icon"
+                                viewBox="0 0 28 36"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M2 13Q2 31 14 32Q26 31 26 13Z"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.6"
+                                    fill="rgba(74,14,31,0.07)"
+                                />
+                                <ellipse
+                                    cx="14"
+                                    cy="13"
+                                    rx="12"
+                                    ry="3.5"
+                                    fill="rgba(74,14,31,0.07)"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.3"
+                                />
+                                <ellipse
+                                    cx="14"
+                                    cy="30"
+                                    rx="6"
+                                    ry="2"
+                                    fill="rgba(74,14,31,0.07)"
+                                    stroke="#4a0e1f"
+                                    stroke-width="0.8"
+                                />
+                            </svg>
+                            <span class="cup-label">Bowl</span>
+                        </button>
+
+                        <!-- Pint -->
+                        <button class="cup-btn" data-cup="pint">
+                            <svg
+                                class="cup-icon"
+                                viewBox="0 0 28 36"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M5 11L6 31C6 33 22 33 22 31L23 11Z"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.6"
+                                    fill="rgba(74,14,31,0.07)"
+                                />
+                                <rect
+                                    x="4"
+                                    y="7.5"
+                                    width="20"
+                                    height="5"
+                                    rx="2"
+                                    stroke="#4a0e1f"
+                                    stroke-width="1.3"
+                                    fill="rgba(74,14,31,0.07)"
+                                />
+                                <rect
+                                    x="4.5"
+                                    y="4.5"
+                                    width="19"
+                                    height="3.5"
+                                    rx="1.5"
+                                    fill="#c9a84c"
+                                    stroke="#a07830"
+                                    stroke-width="0.5"
+                                />
+                                <line
+                                    x1="6"
+                                    y1="19"
+                                    x2="22"
+                                    y2="19"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.5"
+                                />
+                                <line
+                                    x1="6"
+                                    y1="24"
+                                    x2="22"
+                                    y2="24"
+                                    stroke="#c9a84c"
+                                    stroke-width="0.9"
+                                    opacity="0.5"
+                                />
+                            </svg>
+                            <span class="cup-label">Pint</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Flavor -->
+                <div class="flavor-section">
+                    <div class="section-divider">
+                        <div class="divider-line"></div>
+                        <p class="section-heading" style="margin: 0">
+                            Base Flavor
+                        </p>
+                        <div class="divider-gem"></div>
+                        <div class="divider-line"></div>
+                    </div>
+                    <div class="flavor-grid">
+                        <button class="flavor-btn active" data-flavor="vanilla">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #fef9e7,
+                                        #f3d89e
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Vanilla</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="matcha">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #d4edaa,
+                                        #7aad3a
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Matcha</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="chocolate">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #8b5e3c,
+                                        #3e1c0a
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Choco</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="strawberry">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #ff8fa3,
+                                        #d1284e
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Straw.</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="blueberry">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #9b7fe8,
+                                        #3a1c7a
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Blueb.</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="mango">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #ffd76e,
+                                        #f8a500
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Mango</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="pistachio">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #c8dba0,
+                                        #5a8a3c
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Pistac.</span>
+                        </button>
+                        <button class="flavor-btn" data-flavor="caramel">
+                            <div
+                                class="flavor-dot"
+                                style="
+                                    background: radial-gradient(
+                                        circle at 35% 35%,
+                                        #f5d088,
+                                        #b57a20
+                                    );
+                                "
+                            ></div>
+                            <span class="flavor-name">Caramel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Topping -->
+                <div class="topping-section">
+                    <div class="section-divider">
+                        <div class="divider-line"></div>
+                        <p class="section-heading" style="margin: 0">
+                            Premium Toppings
+                        </p>
+                        <div class="divider-gem"></div>
+                        <div class="divider-line"></div>
+                    </div>
+                    <div class="topping-grid">
+                        <button class="topping-btn active" data-topping="none">
+                            <span class="topping-emoji">✨</span
+                            ><span class="topping-name">Plain</span>
+                        </button>
+                        <button class="topping-btn" data-topping="almonds">
+                            <span class="topping-emoji">🪨</span
+                            ><span class="topping-name">Almonds</span>
+                        </button>
+                        <button class="topping-btn" data-topping="gold">
+                            <span class="topping-emoji">🌟</span
+                            ><span class="topping-name">Gold Flakes</span>
+                        </button>
+                        <button class="topping-btn" data-topping="strawberry">
+                            <span class="topping-emoji">🍓</span
+                            ><span class="topping-name">Strawberry</span>
+                        </button>
+                        <button class="topping-btn" data-topping="cookie">
+                            <span class="topping-emoji">🍪</span
+                            ><span class="topping-name">Cookie Crumble</span>
+                        </button>
+                        <button class="topping-btn" data-topping="sprinkles">
+                            <span class="topping-emoji">🎊</span
+                            ><span class="topping-name">Rainbow</span>
+                        </button>
+                        <button class="topping-btn" data-topping="chocochip">
+                            <span class="topping-emoji">🍫</span
+                            ><span class="topping-name">Choco Chips</span>
+                        </button>
+                        <button class="topping-btn" data-topping="caramelsauce">
+                            <span class="topping-emoji">🍯</span
+                            ><span class="topping-name">Caramel Drizzle</span>
+                        </button>
+                        <button class="topping-btn" data-topping="mochi">
+                            <span class="topping-emoji">🧁</span
+                            ><span class="topping-name">Mochi Bites</span>
+                        </button>
+                        <button
+                            class="topping-btn"
+                            data-topping="raspberrysauce"
+                        >
+                            <span class="topping-emoji">🫐</span
+                            ><span class="topping-name">Berry Coulis</span>
+                        </button>
+                        <button class="topping-btn" data-topping="brownie">
+                            <span class="topping-emoji">🟫</span
+                            ><span class="topping-name">Brownie Chunk</span>
+                        </button>
+                        <button class="topping-btn" data-topping="coconut">
+                            <span class="topping-emoji">🥥</span
+                            ><span class="topping-name">Coconut Flakes</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <div class="cta-section">
+                    <button class="share-btn" id="start-viral-btn">
+                        <svg class="share-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"
+                            />
+                        </svg>
+                        Share &amp; Collect Likes
+                    </button>
+                    <p class="cta-note">
+                        Collect <strong>20 Likes</strong> → Unlock 50 Points
+                        Reward
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <!-- MODAL -->
+        <div class="modal-overlay" id="viral-modal">
+            <div class="modal-box" style="position: relative">
+                <button class="modal-close" id="close-viral">
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path d="M1 1l12 12M13 1L1 13" />
+                    </svg>
+                </button>
+                <div class="modal-likes" id="step-likes">
+                    <div class="modal-header">
+                        <div class="modal-heart-wrap">
+                            <span class="modal-heart">♥</span>
+                        </div>
+                        <h3 class="modal-title">Viral Challenge</h3>
+                        <p class="modal-subtitle">
+                            Collect <strong>20 Likes</strong> to unlock your
+                            reward QR Code
+                        </p>
+                    </div>
+                    <div class="progress-wrap">
+                        <div class="progress-labels">
+                            <span class="progress-label">Progress</span>
+                            <span class="progress-count" id="like-counter-text"
+                                >0 / 20</span
+                            >
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="like-progress"></div>
+                        </div>
+                    </div>
+                    <button class="like-btn" id="simulate-like-btn">
+                        <span>👍</span> Simulate +1 Like
+                    </button>
+                </div>
+                <div class="modal-qr" id="step-qr">
+                    <h3 class="modal-qr-title">Reward Unlocked!</h3>
+                    <p class="modal-qr-sub">
+                        Show this QR Code to staff to claim your points
+                    </p>
+                    <div class="qr-frame">
+                        <svg
+                            viewBox="0 0 100 100"
+                            xmlns="http://www.w3.org/2000/svg"
+                            style="width: 100%; height: 100%"
+                        >
+                            <rect width="100" height="100" fill="white" />
+                            <rect
+                                x="10"
+                                y="10"
+                                width="22"
+                                height="22"
+                                fill="none"
+                                stroke="#4a0e1f"
+                                stroke-width="3"
+                            />
+                            <rect
+                                x="15"
+                                y="15"
+                                width="12"
+                                height="12"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="68"
+                                y="10"
+                                width="22"
+                                height="22"
+                                fill="none"
+                                stroke="#4a0e1f"
+                                stroke-width="3"
+                            />
+                            <rect
+                                x="73"
+                                y="15"
+                                width="12"
+                                height="12"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="10"
+                                y="68"
+                                width="22"
+                                height="22"
+                                fill="none"
+                                stroke="#4a0e1f"
+                                stroke-width="3"
+                            />
+                            <rect
+                                x="15"
+                                y="73"
+                                width="12"
+                                height="12"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="38"
+                                y="10"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="46"
+                                y="10"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="54"
+                                y="10"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="38"
+                                y="38"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="46"
+                                y="46"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="54"
+                                y="38"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="38"
+                                y="54"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="54"
+                                y="54"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="38"
+                                y="76"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="54"
+                                y="76"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="76"
+                                y="76"
+                                width="5"
+                                height="5"
+                                fill="#4a0e1f"
+                            />
+                            <rect
+                                x="42"
+                                y="42"
+                                width="16"
+                                height="16"
+                                rx="2"
+                                fill="#4a0e1f"
+                            />
+                            <text
+                                x="50"
+                                y="53"
+                                fill="#c9a84c"
+                                font-family="serif"
+                                font-size="9"
+                                text-anchor="middle"
+                                font-weight="bold"
+                            >
+                                HD
+                            </text>
+                        </svg>
+                    </div>
+                    <button class="scan-btn" id="simulate-scan-btn">
+                        ⚡ Staff: Scan to Award Points
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const getPoints = () =>
+                parseInt(localStorage.getItem("hd_points") || "850");
+            const setPoints = (pts) => localStorage.setItem("hd_points", pts);
+            const esc = (s) => encodeURIComponent(s);
+            const uri = (svg) => "data:image/svg+xml;charset=utf-8," + esc(svg);
+
+            // ── CUPS ──────────────────────────────────────────────────────────────
+            const CUPS = {
+                cup: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b1829"/><stop offset="100%" stop-color="#2d0712"/></linearGradient>
             <filter id="sh"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#2d0712" flood-opacity="0.3"/></filter>
@@ -446,7 +764,7 @@
           <path d="M50 91 Q58 112 54 148" stroke="rgba(255,255,255,0.09)" stroke-width="7" fill="none" stroke-linecap="round"/>
         </svg>`,
 
-        cone: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                cone: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="cg" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#d4a050"/><stop offset="100%" stop-color="#7a4a10"/></linearGradient>
             <filter id="sh"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#2d0712" flood-opacity="0.22"/></filter>
@@ -465,7 +783,7 @@
           <rect x="22" y="77" width="156" height="14" rx="7" fill="#4a0e1f"/>
         </svg>`,
 
-        waffle: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                waffle: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c8712a"/><stop offset="100%" stop-color="#6a3808"/></linearGradient>
             <filter id="sh"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#2d0712" flood-opacity="0.22"/></filter>
@@ -496,7 +814,7 @@
           <line x1="160" y1="77" x2="160" y2="90" stroke="rgba(255,220,150,0.35)" stroke-width="2.5"/>
         </svg>`,
 
-        bowl: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                bowl: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2e4ce"/><stop offset="100%" stop-color="#dbc5a0"/></linearGradient>
             <filter id="sh"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#2d0712" flood-opacity="0.18"/></filter>
@@ -510,7 +828,7 @@
           <path d="M38 108 Q43 135 40 168" stroke="rgba(255,255,255,0.3)" stroke-width="6" fill="none" stroke-linecap="round"/>
         </svg>`,
 
-        pint: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                pint: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b1829"/><stop offset="100%" stop-color="#2d0712"/></linearGradient>
             <filter id="sh"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#2d0712" flood-opacity="0.28"/></filter>
@@ -527,112 +845,192 @@
           <path d="M60 96 Q65 124 62 172" stroke="rgba(255,255,255,0.07)" stroke-width="7" fill="none" stroke-linecap="round"/>
           <ellipse cx="100" cy="186" rx="52" ry="7" fill="rgba(0,0,0,0.08)"/>
         </svg>`,
-    };
+            };
 
-    // ── FLAVORS ───────────────────────────────────────────────────────────
-    const FLAVORS = {
-        vanilla:    `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#fff8e1"/><stop offset="100%" stop-color="#e8c97a"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        matcha:     `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#d4edaa"/><stop offset="100%" stop-color="#5a8a2a"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        chocolate:  `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#8b5e3c"/><stop offset="100%" stop-color="#2e0f05"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        strawberry: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffaabb"/><stop offset="100%" stop-color="#c82a4e"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        blueberry:  `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#b39ddb"/><stop offset="100%" stop-color="#311b6b"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        mango:      `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffe080"/><stop offset="100%" stop-color="#e09000"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        pistachio:  `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#d5e8a8"/><stop offset="100%" stop-color="#4a7a28"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-        caramel:    `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#f8d88a"/><stop offset="100%" stop-color="#9a5e10"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
-    };
+            // ── FLAVORS ───────────────────────────────────────────────────────────
+            const FLAVORS = {
+                vanilla: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#fff8e1"/><stop offset="100%" stop-color="#e8c97a"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                matcha: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#d4edaa"/><stop offset="100%" stop-color="#5a8a2a"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                chocolate: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#8b5e3c"/><stop offset="100%" stop-color="#2e0f05"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                strawberry: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffaabb"/><stop offset="100%" stop-color="#c82a4e"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                blueberry: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#b39ddb"/><stop offset="100%" stop-color="#311b6b"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                mango: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffe080"/><stop offset="100%" stop-color="#e09000"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                pistachio: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#d5e8a8"/><stop offset="100%" stop-color="#4a7a28"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+                caramel: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#f8d88a"/><stop offset="100%" stop-color="#9a5e10"/></radialGradient></defs><ellipse cx="100" cy="62" rx="78" ry="52" fill="url(#fg)"/></svg>`,
+            };
 
-    const TOPPINGS = {
-        none:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"></svg>`,
-        almonds:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#7a4f2e" opacity="0.9"><ellipse cx="75" cy="45" rx="5" ry="10" transform="rotate(25 75 45)"/><ellipse cx="125" cy="40" rx="5" ry="10" transform="rotate(-15 125 40)"/><ellipse cx="100" cy="30" rx="4" ry="9" transform="rotate(5 100 30)"/><ellipse cx="58" cy="68" rx="5" ry="9" transform="rotate(55 58 68)"/><ellipse cx="142" cy="60" rx="4" ry="9" transform="rotate(-40 142 60)"/><ellipse cx="90" cy="70" rx="4" ry="8" transform="rotate(-10 90 70)"/></g></svg>`,
-        gold:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#e8c96a"><polygon points="78,22 82,28 78,34 74,28"/><rect x="118" y="36" width="9" height="9" transform="rotate(45 122 40)"/><polygon points="50,58 60,62 50,66"/><polygon points="148,48 153,58 143,53"/><polygon points="95,26 100,20 105,26 100,32"/><circle cx="135" cy="25" r="3"/><circle cx="68" cy="38" r="2.5"/></g></svg>`,
-        strawberry:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.92"><path d="M65 38 Q82 68,100 46 Q118 24,135 50 Q118 82,100 92 Q82 82,65 38Z" fill="#e53935"/><path d="M68 36 C82 50,118 50,132 36" stroke="#c62828" stroke-width="2" fill="none"/><circle cx="83" cy="58" r="2" fill="#ffcdd2"/><circle cx="100" cy="70" r="2" fill="#ffcdd2"/><circle cx="115" cy="58" r="2" fill="#ffcdd2"/></g></svg>`,
-        cookie:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g><circle cx="70" cy="38" r="9" fill="#3e2723"/><circle cx="130" cy="44" r="11" fill="#3e2723"/><circle cx="100" cy="22" r="7" fill="#3e2723"/><circle cx="52" cy="64" r="8" fill="#3e2723"/><circle cx="148" cy="60" r="10" fill="#3e2723"/><circle cx="90" cy="72" r="7" fill="#3e2723"/></g></svg>`,
-        sprinkles:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g><rect x="68" y="28" width="12" height="4" fill="#ff4081" transform="rotate(45 68 28)"/><rect x="118" y="36" width="12" height="4" fill="#00e676" transform="rotate(-30 118 36)"/><rect x="88" y="18" width="12" height="4" fill="#448aff" transform="rotate(10 88 18)"/><rect x="48" y="58" width="12" height="4" fill="#ffea00" transform="rotate(90 48 58)"/><rect x="138" y="52" width="12" height="4" fill="#ff6d00" transform="rotate(-15 138 52)"/><rect x="104" y="68" width="10" height="3" fill="#e040fb" transform="rotate(60 104 68)"/><rect x="72" y="68" width="10" height="3" fill="#00e5ff" transform="rotate(20 72 68)"/></g></svg>`,
-        chocochip:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#3e1c0a" opacity="0.95"><ellipse cx="78" cy="36" rx="5" ry="4" transform="rotate(-20 78 36)"/><ellipse cx="122" cy="42" rx="6" ry="4.5" transform="rotate(15 122 42)"/><ellipse cx="100" cy="24" rx="4.5" ry="3.5"/><ellipse cx="60" cy="62" rx="5" ry="4" transform="rotate(-10 60 62)"/><ellipse cx="140" cy="58" rx="5" ry="4" transform="rotate(25 140 58)"/><ellipse cx="95" cy="70" rx="4" ry="3"/></g></svg>`,
-        caramelsauce:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><path d="M50 50 Q65 30,100 38 Q135 46,150 32 Q148 52,130 62 Q112 72,100 65 Q88 58,50 50Z" fill="#c97a20" opacity="0.85"/><path d="M100 38 Q100 60,98 78" stroke="#b56a10" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/></svg>`,
-        mochi:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.9"><ellipse cx="72" cy="42" rx="12" ry="9" fill="#f8bbd0"/><ellipse cx="128" cy="36" rx="11" ry="9" fill="#b2dfdb"/><ellipse cx="100" cy="24" rx="10" ry="8" fill="#fff9c4"/><ellipse cx="55" cy="66" rx="10" ry="8" fill="#dce775"/><ellipse cx="145" cy="60" rx="11" ry="8" fill="#e1bee7"/></g></svg>`,
-        raspberrysauce:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><path d="M45 55 Q70 25,100 45 Q130 65,155 35 Q152 60,135 72 Q115 84,100 70 Q85 56,45 55Z" fill="#c2185b" opacity="0.8"/><circle cx="78" cy="48" r="2.5" fill="#fff" opacity="0.4"/><circle cx="110" cy="52" r="2" fill="#fff" opacity="0.4"/></svg>`,
-        brownie:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.9"><rect x="62" y="30" width="18" height="14" rx="3" fill="#3e2723"/><rect x="118" y="36" width="20" height="15" rx="3" fill="#4e342e"/><rect x="88" y="18" width="16" height="12" rx="3" fill="#3e2723"/><rect x="48" y="58" width="17" height="14" rx="3" fill="#4e342e"/><rect x="138" y="54" width="15" height="12" rx="3" fill="#3e2723"/></g></svg>`,
-        coconut:`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#f5f5f0" opacity="0.9"><rect x="68" y="30" width="14" height="3" rx="1.5" transform="rotate(30 68 30)"/><rect x="118" y="38" width="14" height="3" rx="1.5" transform="rotate(-20 118 38)"/><rect x="90" y="18" width="12" height="3" rx="1.5" transform="rotate(10 90 18)"/><rect x="50" y="62" width="14" height="3" rx="1.5" transform="rotate(65 50 62)"/><rect x="142" y="54" width="12" height="3" rx="1.5" transform="rotate(-45 142 54)"/><rect x="100" y="66" width="13" height="3" rx="1.5" transform="rotate(5 100 66)"/><rect x="78" y="70" width="11" height="2.5" rx="1.2" transform="rotate(-25 78 70)"/></g></svg>`,
-    };
+            const TOPPINGS = {
+                none: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"></svg>`,
+                almonds: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#7a4f2e" opacity="0.9"><ellipse cx="75" cy="45" rx="5" ry="10" transform="rotate(25 75 45)"/><ellipse cx="125" cy="40" rx="5" ry="10" transform="rotate(-15 125 40)"/><ellipse cx="100" cy="30" rx="4" ry="9" transform="rotate(5 100 30)"/><ellipse cx="58" cy="68" rx="5" ry="9" transform="rotate(55 58 68)"/><ellipse cx="142" cy="60" rx="4" ry="9" transform="rotate(-40 142 60)"/><ellipse cx="90" cy="70" rx="4" ry="8" transform="rotate(-10 90 70)"/></g></svg>`,
+                gold: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#e8c96a"><polygon points="78,22 82,28 78,34 74,28"/><rect x="118" y="36" width="9" height="9" transform="rotate(45 122 40)"/><polygon points="50,58 60,62 50,66"/><polygon points="148,48 153,58 143,53"/><polygon points="95,26 100,20 105,26 100,32"/><circle cx="135" cy="25" r="3"/><circle cx="68" cy="38" r="2.5"/></g></svg>`,
+                strawberry: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.92"><path d="M65 38 Q82 68,100 46 Q118 24,135 50 Q118 82,100 92 Q82 82,65 38Z" fill="#e53935"/><path d="M68 36 C82 50,118 50,132 36" stroke="#c62828" stroke-width="2" fill="none"/><circle cx="83" cy="58" r="2" fill="#ffcdd2"/><circle cx="100" cy="70" r="2" fill="#ffcdd2"/><circle cx="115" cy="58" r="2" fill="#ffcdd2"/></g></svg>`,
+                cookie: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g><circle cx="70" cy="38" r="9" fill="#3e2723"/><circle cx="130" cy="44" r="11" fill="#3e2723"/><circle cx="100" cy="22" r="7" fill="#3e2723"/><circle cx="52" cy="64" r="8" fill="#3e2723"/><circle cx="148" cy="60" r="10" fill="#3e2723"/><circle cx="90" cy="72" r="7" fill="#3e2723"/></g></svg>`,
+                sprinkles: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g><rect x="68" y="28" width="12" height="4" fill="#ff4081" transform="rotate(45 68 28)"/><rect x="118" y="36" width="12" height="4" fill="#00e676" transform="rotate(-30 118 36)"/><rect x="88" y="18" width="12" height="4" fill="#448aff" transform="rotate(10 88 18)"/><rect x="48" y="58" width="12" height="4" fill="#ffea00" transform="rotate(90 48 58)"/><rect x="138" y="52" width="12" height="4" fill="#ff6d00" transform="rotate(-15 138 52)"/><rect x="104" y="68" width="10" height="3" fill="#e040fb" transform="rotate(60 104 68)"/><rect x="72" y="68" width="10" height="3" fill="#00e5ff" transform="rotate(20 72 68)"/></g></svg>`,
+                chocochip: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#3e1c0a" opacity="0.95"><ellipse cx="78" cy="36" rx="5" ry="4" transform="rotate(-20 78 36)"/><ellipse cx="122" cy="42" rx="6" ry="4.5" transform="rotate(15 122 42)"/><ellipse cx="100" cy="24" rx="4.5" ry="3.5"/><ellipse cx="60" cy="62" rx="5" ry="4" transform="rotate(-10 60 62)"/><ellipse cx="140" cy="58" rx="5" ry="4" transform="rotate(25 140 58)"/><ellipse cx="95" cy="70" rx="4" ry="3"/></g></svg>`,
+                caramelsauce: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><path d="M50 50 Q65 30,100 38 Q135 46,150 32 Q148 52,130 62 Q112 72,100 65 Q88 58,50 50Z" fill="#c97a20" opacity="0.85"/><path d="M100 38 Q100 60,98 78" stroke="#b56a10" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/></svg>`,
+                mochi: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.9"><ellipse cx="72" cy="42" rx="12" ry="9" fill="#f8bbd0"/><ellipse cx="128" cy="36" rx="11" ry="9" fill="#b2dfdb"/><ellipse cx="100" cy="24" rx="10" ry="8" fill="#fff9c4"/><ellipse cx="55" cy="66" rx="10" ry="8" fill="#dce775"/><ellipse cx="145" cy="60" rx="11" ry="8" fill="#e1bee7"/></g></svg>`,
+                raspberrysauce: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><path d="M45 55 Q70 25,100 45 Q130 65,155 35 Q152 60,135 72 Q115 84,100 70 Q85 56,45 55Z" fill="#c2185b" opacity="0.8"/><circle cx="78" cy="48" r="2.5" fill="#fff" opacity="0.4"/><circle cx="110" cy="52" r="2" fill="#fff" opacity="0.4"/></svg>`,
+                brownie: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g opacity="0.9"><rect x="62" y="30" width="18" height="14" rx="3" fill="#3e2723"/><rect x="118" y="36" width="20" height="15" rx="3" fill="#4e342e"/><rect x="88" y="18" width="16" height="12" rx="3" fill="#3e2723"/><rect x="48" y="58" width="17" height="14" rx="3" fill="#4e342e"/><rect x="138" y="54" width="15" height="12" rx="3" fill="#3e2723"/></g></svg>`,
+                coconut: `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g fill="#f5f5f0" opacity="0.9"><rect x="68" y="30" width="14" height="3" rx="1.5" transform="rotate(30 68 30)"/><rect x="118" y="38" width="14" height="3" rx="1.5" transform="rotate(-20 118 38)"/><rect x="90" y="18" width="12" height="3" rx="1.5" transform="rotate(10 90 18)"/><rect x="50" y="62" width="14" height="3" rx="1.5" transform="rotate(65 50 62)"/><rect x="142" y="54" width="12" height="3" rx="1.5" transform="rotate(-45 142 54)"/><rect x="100" y="66" width="13" height="3" rx="1.5" transform="rotate(5 100 66)"/><rect x="78" y="70" width="11" height="2.5" rx="1.2" transform="rotate(-25 78 70)"/></g></svg>`,
+            };
 
-    const swap = (el, src, scale = 'scale(0.9)') => {
-        el.style.opacity = '0';
-        el.style.transform = scale;
-        setTimeout(() => { el.src = src; el.style.opacity = '1'; el.style.transform = 'scale(1)'; }, 220);
-    };
+            const swap = (el, src, scale = "scale(0.9)") => {
+                el.style.opacity = "0";
+                el.style.transform = scale;
+                setTimeout(() => {
+                    el.src = src;
+                    el.style.opacity = "1";
+                    el.style.transform = "scale(1)";
+                }, 220);
+            };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('header-points').textContent = getPoints().toLocaleString() + ' pts';
+            document.addEventListener("DOMContentLoaded", () => {
+                document.getElementById("header-points").textContent =
+                    getPoints().toLocaleString() + " pts";
 
-        const cupImg     = document.getElementById('layer-cup');
-        const scoopImg   = document.getElementById('layer-scoop');
-        const toppingImg = document.getElementById('layer-topping');
+                const cupImg = document.getElementById("layer-cup");
+                const scoopImg = document.getElementById("layer-scoop");
+                const toppingImg = document.getElementById("layer-topping");
+                const nameInput = document.getElementById("icecream-name");
+                const shareBtn = document.getElementById("start-viral-btn");
 
-        cupImg.src     = uri(CUPS.cup);
-        scoopImg.src   = uri(FLAVORS.vanilla);
-        toppingImg.src = uri(TOPPINGS.none);
+                cupImg.src = uri(CUPS.cup);
+                scoopImg.src = uri(FLAVORS.vanilla);
+                toppingImg.src = uri(TOPPINGS.none);
 
-        // Cup buttons
-        document.querySelectorAll('.cup-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.cup-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                swap(cupImg, uri(CUPS[btn.dataset.cup]), 'scale(0.85)');
+                const syncShareState = () => {
+                    const hasName = nameInput.value.trim().length > 0;
+                    shareBtn.disabled = !hasName;
+                    shareBtn.setAttribute("aria-disabled", String(!hasName));
+                };
+
+                syncShareState();
+
+                // Cup buttons
+                document.querySelectorAll(".cup-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        document
+                            .querySelectorAll(".cup-btn")
+                            .forEach((b) => b.classList.remove("active"));
+                        btn.classList.add("active");
+                        swap(cupImg, uri(CUPS[btn.dataset.cup]), "scale(0.85)");
+                    });
+                });
+
+                // Flavor buttons
+                document.querySelectorAll(".flavor-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        document
+                            .querySelectorAll(".flavor-btn")
+                            .forEach((b) => b.classList.remove("active"));
+                        btn.classList.add("active");
+                        swap(scoopImg, uri(FLAVORS[btn.dataset.flavor]));
+                    });
+                });
+
+                // Topping buttons
+                document.querySelectorAll(".topping-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        document
+                            .querySelectorAll(".topping-btn")
+                            .forEach((b) => b.classList.remove("active"));
+                        btn.classList.add("active");
+                        swap(toppingImg, uri(TOPPINGS[btn.dataset.topping]));
+                    });
+                });
+
+                nameInput.addEventListener("input", (e) => {
+                    document.getElementById("dynamic-heading").textContent =
+                        e.target.value.trim() || "The Classic";
+                    syncShareState();
+                });
+
+                // Modal
+                const modal = document.getElementById("viral-modal");
+                const openModal = () => {
+                    modal.classList.add("open");
+                    currentLikes = 0;
+                    updateP();
+                    document.getElementById("step-likes").style.display =
+                        "block";
+                    document.getElementById("step-qr").style.display = "none";
+                };
+                const closeModal = () => modal.classList.remove("open");
+
+                document
+                    .getElementById("start-viral-btn")
+                    .addEventListener("click", () => {
+                        if (shareBtn.disabled) {
+                            nameInput.focus();
+                            return;
+                        }
+                        openModal();
+                    });
+                document
+                    .getElementById("close-viral")
+                    .addEventListener("click", closeModal);
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) closeModal();
+                });
+
+                let currentLikes = 0;
+                const TARGET = 20;
+                const updateP = () => {
+                    document.getElementById("like-counter-text").textContent =
+                        `${currentLikes} / ${TARGET}`;
+                    document.getElementById("like-progress").style.width =
+                        `${(currentLikes / TARGET) * 100}%`;
+                };
+
+                document
+                    .getElementById("simulate-like-btn")
+                    .addEventListener("click", function () {
+                        if (currentLikes >= TARGET) return;
+                        currentLikes++;
+                        updateP();
+                        this.style.transform = "scale(0.95)";
+                        setTimeout(() => (this.style.transform = ""), 120);
+                        if (currentLikes >= TARGET)
+                            setTimeout(() => {
+                                document.getElementById(
+                                    "step-likes",
+                                ).style.display = "none";
+                                document.getElementById(
+                                    "step-qr",
+                                ).style.display = "block";
+                            }, 400);
+                    });
+
+                document
+                    .getElementById("simulate-scan-btn")
+                    .addEventListener("click", function () {
+                        this.textContent = "⏳ Processing…";
+                        this.style.opacity = "0.7";
+                        setTimeout(() => {
+                            this.textContent = "✓ +50 Points Awarded!";
+                            this.style.background = "#2ecc71";
+                            this.style.opacity = "1";
+                            let pts = getPoints() + 50;
+                            setPoints(pts);
+                            document.getElementById(
+                                "header-points",
+                            ).textContent = pts.toLocaleString() + " pts";
+                            document.getElementById(
+                                "noti-badge",
+                            ).style.display = "block";
+                            setTimeout(() => {
+                                closeModal();
+                                this.textContent =
+                                    "⚡ Staff: Scan to Award Points";
+                                this.style.background = "";
+                                alert(
+                                    "🎉 Points added! Redirecting to your Member Hub…",
+                                );
+                                window.location.href = "member.html";
+                            }, 1400);
+                        }, 900);
+                    });
             });
-        });
-
-        // Flavor buttons
-        document.querySelectorAll('.flavor-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.flavor-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                swap(scoopImg, uri(FLAVORS[btn.dataset.flavor]));
-            });
-        });
-
-        // Topping buttons
-        document.querySelectorAll('.topping-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.topping-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                swap(toppingImg, uri(TOPPINGS[btn.dataset.topping]));
-            });
-        });
-
-        document.getElementById('icecream-name').addEventListener('input', e => {
-            document.getElementById('dynamic-heading').textContent = e.target.value.trim() || 'The Classic';
-        });
-
-        // Modal
-        const modal = document.getElementById('viral-modal');
-        const openModal = () => { modal.classList.add('open'); currentLikes=0; updateP(); document.getElementById('step-likes').style.display='block'; document.getElementById('step-qr').style.display='none'; };
-        const closeModal = () => modal.classList.remove('open');
-        document.getElementById('start-viral-btn').addEventListener('click', openModal);
-        document.getElementById('close-viral').addEventListener('click', closeModal);
-        modal.addEventListener('click', e => { if(e.target===modal) closeModal(); });
-
-        let currentLikes=0; const TARGET=20;
-        const updateP = () => { document.getElementById('like-counter-text').textContent=`${currentLikes} / ${TARGET}`; document.getElementById('like-progress').style.width=`${(currentLikes/TARGET)*100}%`; };
-
-        document.getElementById('simulate-like-btn').addEventListener('click', function() {
-            if(currentLikes>=TARGET) return;
-            currentLikes++; updateP();
-            this.style.transform='scale(0.95)'; setTimeout(()=>this.style.transform='',120);
-            if(currentLikes>=TARGET) setTimeout(()=>{ document.getElementById('step-likes').style.display='none'; document.getElementById('step-qr').style.display='block'; },400);
-        });
-
-        document.getElementById('simulate-scan-btn').addEventListener('click', function() {
-            this.textContent='⏳ Processing…'; this.style.opacity='0.7';
-            setTimeout(()=>{
-                this.textContent='✓ +50 Points Awarded!'; this.style.background='#2ecc71'; this.style.opacity='1';
-                let pts=getPoints()+50; setPoints(pts);
-                document.getElementById('header-points').textContent=pts.toLocaleString()+' pts';
-                document.getElementById('noti-badge').style.display='block';
-                setTimeout(()=>{ closeModal(); this.textContent='⚡ Staff: Scan to Award Points'; this.style.background=''; alert('🎉 Points added! Redirecting to your Member Hub…'); window.location.href='member.html'; },1400);
-            },900);
-        });
-    });
-</script>
-</body>
+        </script>
+    </body>
 </html>
