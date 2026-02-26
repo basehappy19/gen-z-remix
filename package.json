@@ -5,16 +5,18 @@
     "main": "server.js",
     "scripts": {
         "dev": "nodemon server.js",
-        "start": "node server.js"
+        "build": "rimraf dist && minify public --out-dir dist",
+        "start": "NODE_ENV=production node server.js"
     },
     "keywords": [],
     "author": "",
     "license": "ISC",
     "type": "commonjs",
     "dependencies": {
+        "compression": "^1.8.1",
         "express": "^5.2.1"
     },
     "devDependencies": {
-        "nodemon": "^3.1.0"
+        "nodemon": "^3.1.14"
     }
 }
