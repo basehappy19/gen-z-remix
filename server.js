@@ -3,6 +3,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const compression = require("compression");
+require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
